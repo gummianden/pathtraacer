@@ -6,6 +6,8 @@ A free, open source 3D product renderer and photo studio for 3D models, and a Ke
 
 ![Ribbed orange speaker lit by a softbox, a strip light and a window](docs/hero.jpg)
 
+![The Pathtråcer window: materials on the left, a still life in the middle, objects and props on the right](docs/app.jpg)
+
 ## Get it
 
 Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/pathtraacer/archive/refs/heads/main.zip)), or clone it:
