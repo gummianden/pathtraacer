@@ -1,7 +1,10 @@
 name: Update visits
 on:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '20 0,6,12,18 * * *'
+  push:
+    branches: [main]
+    paths: ['stats/update.py', '.github/workflows/visits.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,16 +13,12 @@ jobs:
   visits:
     runs-on: ubuntu-latest
     env:
-      GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE || 'pathtraacer' }}
-      GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-        if: env.GOATCOUNTER_TOKEN != ''
-      - name: Fetch the numbers and draw the charts
-        if: env.GOATCOUNTER_TOKEN != ''
+      - name: Read the counter and draw the charts
         run: python3 stats/update.py
       - name: Save them
-        if: env.GOATCOUNTER_TOKEN != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

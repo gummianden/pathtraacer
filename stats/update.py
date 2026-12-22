@@ -1,22 +1,35 @@
-"""Fetches visits from GoatCounter into visits.csv and draws the charts in this folder.
-Runs once a day from .github/workflows/visits.yml. Needs the environment variables GOATCOUNTER_CODE and GOATCOUNTER_TOKEN."""
-import csv, datetime as dt, html, json, os, sys, time, urllib.parse, urllib.request
+"""Reads the visitor counter, adds the new visits to visits.csv and draws the charts in this folder.
+The counter is a GitHub release called "visits": count.js on the website fetches one-byte files from it, and GitHub counts the downloads.
+Runs by itself from .github/workflows/visits.yml."""
+import csv, datetime as dt, html, json, os, time, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); CSV = os.path.join(HERE, 'visits.csv')
 HEAD = ['date', 'type', 'name', 'visits']; INK, SOFT, GRID, BAR = '#1f1a17', '#6b625c', '#e7e1dc', '#c2410c'
 FONT = 'font-family="Segoe UI,Helvetica,Arial,sans-serif"'
 
-def get(path, **q):
-    r = urllib.request.Request(f"https://{os.environ['GOATCOUNTER_CODE']}.goatcounter.com/api/v0/{path}?{urllib.parse.urlencode(q)}", headers={'Authorization': 'Bearer ' + os.environ['GOATCOUNTER_TOKEN'], 'Content-Type': 'application/json'})
-    time.sleep(.4)   # at most four requests a second
+REPO = os.environ.get('GITHUB_REPOSITORY', 'gummianden/pathtraacer'); API = 'https://api.github.com/repos/' + REPO; STATE = os.path.join(HERE, 'counters.json')
+SOURCES = {'google': 'Google', 'bing': 'Bing', 'duckduckgo': 'DuckDuckGo', 'chatgpt': 'ChatGPT', 'perplexity': 'Perplexity', 'claude': 'Claude', 'gemini': 'Gemini', 'copilot': 'Copilot', 'github': 'GitHub', 'reddit': 'Reddit', 'youtube': 'YouTube', 'facebook': 'Facebook', 'instagram': 'Instagram', 'linkedin': 'LinkedIn', 'x': 'X', 'hackernews': 'Hacker News', 'discord': 'Discord', 'printables': 'Printables', 'makerworld': 'MakerWorld', 'thingiverse': 'Thingiverse', 'alternativeto': 'AlternativeTo', 'direct': 'Direct or unknown', 'other': 'Other sites'}
+PAGES = {'home': 'Front page', 'studio': 'Studio (the program)', 'guides': 'Guides', 'guides-render-stl-3mf-product-photos': 'Guide: STL and 3MF', 'guides-free-keyshot-alternative': 'Guide: KeyShot alternative', 'guides-product-lighting-setups': 'Guide: lighting setups', 'guides-path-tracing-in-the-browser': 'Guide: path tracing', 'da': 'Front page, Danish', 'da-guides': 'Guides, Danish', 'da-guides-lav-stl-3mf-til-produktbillede': 'Guide: STL and 3MF, Danish', 'da-guides-gratis-alternativ-til-keyshot': 'Guide: KeyShot, Danish', 'da-guides-lysopsaetninger-til-produktfoto': 'Guide: lighting, Danish', 'da-guides-path-tracing-i-browseren': 'Guide: path tracing, Danish'}
+COUNTRIES = {**json.load(open(os.path.join(HERE, 'countries.json'), encoding='utf8')), 'unknown': 'Unknown'}
+NAMES = {'visit': ('total', 'all pages'), **{'country-' + k: ('country', v) for k, v in COUNTRIES.items()}, **{'source-' + k: ('source', v) for k, v in SOURCES.items()}, **{'page-' + k: ('page', v) for k, v in PAGES.items()}}
+NOTE = 'These tiny files are the visitor counter for the website. Each visit fetches a few of them, and GitHub counts how often each one is fetched. There is nothing here to download. The results are in the stats folder.'
+
+def api(url, data=None, kind='application/json', method=None):
+    r = urllib.request.Request(url, data, {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'Accept': 'application/vnd.github+json', 'Content-Type': kind}, method=method)
     with urllib.request.urlopen(r, timeout=30) as f: return json.load(f)
 
-def day(d):
-    q = dict(start=f'{d}T00:00:00Z', end=f'{d}T23:59:59Z'); out = [(str(d), 'total', 'all pages', get('stats/total', **q).get('total') or 0)]
-    if out[0][3]:
-        for kind, page in (('country', 'locations'), ('source', 'toprefs')):
-            for s in get(f'stats/{page}', limit=100, **q).get('stats') or []: out.append((str(d), kind, s.get('name') or ('Direct or unknown' if kind == 'source' else 'Unknown'), s['count']))
-        for h in get('stats/hits', limit=100, daily='true', **q).get('hits') or []: out.append((str(d), 'page', h['path'], h['count']))
-    return [r for r in out if r[3] or r[1] == 'total']
+def counters():
+    """Reads all counters. The first run creates the release and the files."""
+    try: rel = api(API + '/releases/tags/visits')
+    except urllib.error.HTTPError as e:
+        if e.code != 404: raise
+        rel = api(API + '/releases', json.dumps({'tag_name': 'visits', 'name': 'Visitor counter', 'body': NOTE, 'prerelease': True, 'make_latest': 'false'}).encode())
+    have, page = {}, 1
+    while True:
+        a = api(f"{API}/releases/{rel['id']}/assets?per_page=100&page={page}"); have.update({x['name'][:-4]: x['download_count'] for x in a}); page += 1
+        if len(a) < 100: break
+    for n in NAMES:
+        if n not in have: api(f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets?name={n}.txt", b'.', 'text/plain'); have[n] = 0; time.sleep(.8)
+    return have
 
 def svg(w, h, title, sub, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(title)}"><rect width="{w}" height="{h}" rx="12" fill="#fff"/><text x="24" y="36" {FONT} font-size="17" font-weight="600" fill="{INK}">{html.escape(title)}</text><text x="24" y="58" {FONT} font-size="13" fill="{SOFT}">{html.escape(sub)}</text>{body}</svg>\n'
@@ -52,14 +65,14 @@ def draw(rows, today):
         for d, k, n, v in rows:
             if k == kind and d >= str(days[0]): s[n] = s.get(n, 0) + int(v)
         return sorted(s.items(), key=lambda x: (-x[1], x[0]))
-    out = {'days.svg': columns(days, vals), 'countries.svg': bars('Countries', 'Visits in the last 30 days', rank('country')), 'sources.svg': bars('Where visitors come from', 'Visits in the last 30 days, by the page that linked here', rank('source')), 'pages.svg': bars('Pages', 'Visits in the last 30 days', rank('page'))}
+    out = {'days.svg': columns(days, vals), 'countries.svg': bars('Countries', 'Visits in the last 30 days', rank('country')), 'sources.svg': bars('Where visitors come from', 'Visits in the last 30 days, by the kind of site that linked here', rank('source')), 'pages.svg': bars('Pages', 'Page views in the last 30 days', rank('page'))}
     for f, s in out.items(): open(os.path.join(HERE, f), 'w', encoding='utf8').write(s)
     month = {}
     for d, v in tot.items(): month[d[:7]] = month.get(d[:7], 0) + v
     line = lambda n, v: f'| {n} | {v:,} |\n'
     md = f'''# Visits to the website
 
-Counted without cookies, once a day. Last updated {today}. All the numbers are in [visits.csv](visits.csv).
+Counted without cookies, four times a day. Last updated {today}. All the numbers are in [visits.csv](visits.csv).
 
 | | Visits |
 | --- | ---: |
@@ -77,18 +90,23 @@ Counted without cookies, once a day. Last updated {today}. All the numbers are i
 | Month | Visits |
 | --- | ---: |
 ''' + ''.join(line(k, month[k]) for k in sorted(month, reverse=True)) + '''
-Copies of the program that people have downloaded are not counted. Visitors who block counters are missing too, so the real numbers are somewhat higher.
+One visit is one browser tab, however many pages are opened in it. The country comes from the time zone of the visitor's clock, so it is a good guess, not a fact. Copies of the program that people have downloaded are not counted, and neither are visitors who ask not to be tracked.
+
+To leave out your own visits, open https://gummianden.github.io/pathtraacer/#ignore-me once in each browser you use.
 '''
     open(os.path.join(HERE, 'README.md'), 'w', encoding='utf8').write(md)
 
 def load(): return [tuple(r) for r in csv.reader(open(CSV, encoding='utf8'))][1:] if os.path.exists(CSV) else []
 
+def merge(rows, old, now, today):
+    """Adds what has been counted since last time to today's rows."""
+    add = {(str(today), *NAMES[n]): max(0, now[n] - old.get(n, 0)) for n in NAMES if n in now}; out = {(d, k, n): int(v) for d, k, n, v in rows}
+    for key, v in add.items():
+        if v or key[1] == 'total': out[key] = out.get(key, 0) + v
+    return sorted(((*k, v) for k, v in out.items()), key=lambda r: (r[0], {'total': 0, 'country': 1, 'source': 2, 'page': 3}[r[1]], -r[3], r[2]))
+
 if __name__ == '__main__':
-    today = dt.datetime.now(dt.timezone.utc).date(); rows = load()
-    if not os.environ.get('GOATCOUNTER_TOKEN') or not os.environ.get('GOATCOUNTER_CODE'): sys.exit('GOATCOUNTER_CODE or GOATCOUNTER_TOKEN is not set, so there is nothing to fetch yet.')
-    # fetch again from two days before the newest day, because the last ones were not finished
-    first = dt.date.fromisoformat(max(r[0] for r in rows)) - dt.timedelta(2) if rows else today - dt.timedelta(1); d = first; new = []
-    while d <= today: new += day(d); d += dt.timedelta(1)
-    rows = sorted([r for r in rows if r[0] < str(first)] + new, key=lambda r: (r[0], {'total': 0, 'country': 1, 'source': 2, 'page': 3}[r[1]], -int(r[3]), r[2]))
+    today = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).date(); now = counters(); old = json.load(open(STATE)) if os.path.exists(STATE) else dict(now)
+    rows = merge(load(), old, now, today)
     with open(CSV, 'w', newline='', encoding='utf8') as f: csv.writer(f, lineterminator='\n').writerows([HEAD, *rows])
-    draw(rows, today); print(len(rows), 'rows')
+    json.dump({k: v for k, v in sorted(now.items()) if v}, open(STATE, 'w'), indent=0); draw(rows, today); print(len(rows), 'rows,', len(now), 'counters')
