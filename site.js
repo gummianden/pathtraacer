@@ -106,17 +106,13 @@ MATS.forEach((name, i) => {
   b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), st = r.firstElementChild, t = r.getBoundingClientRect().top + scrollY - (innerHeight - st.offsetHeight) / 2; glideTo(t + (r.offsetHeight - st.offsetHeight) * i / 5); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
 });
 
-// ---- camera move: real frames, played there and back
-const N = 96, frames = [], tc = $('#turn'), tx = tc.getContext('2d'), tpos = $('#tpos'), tplay = $('#tplay'); let tRun = 0, tAt = 60, phase = 0, last = 0, seen = false;
-const drawT = () => { let i = Math.round(tAt); for (let d = 0; d < N && !frames[i]; d++) i = frames[Math.round(tAt) - d] ? Math.round(tAt) - d : Math.min(N - 1, Math.round(tAt) + d); const f = frames[i]; if (f) tx.drawImage(f, 0, 0, tc.width, tc.height); };
-const setT = v => { tAt = Math.min(N - 1, Math.max(0, v)); tpos.value = tAt; fill(tpos); drawT(); };
-const loopT = now => { if (!tRun) return; phase += Math.min(.05, (now - last) / 1000 || 0) / 5.5 * Math.PI * 2; last = now; if (seen) setT((1 - Math.cos(phase)) / 2 * (N - 1)); tRun = requestAnimationFrame(loopT); };
-const playT = on => { cancelAnimationFrame(tRun); tRun = 0; tplay.textContent = on ? 'Pause' : 'Play'; if (on) { phase = Math.acos(1 - 2 * tAt / (N - 1)); last = performance.now(); tRun = requestAnimationFrame(loopT); } };
-tplay.addEventListener('click', () => playT(!tRun)); tpos.addEventListener('input', () => { playT(false); setT(+tpos.value); });
-let grab = null; tc.addEventListener('pointerdown', e => { if (dyn) return; grab = [e.clientX, tAt]; tc.setPointerCapture(e.pointerId); playT(false); }); tc.addEventListener('pointermove', e => { if (grab) setT(grab[1] - (e.clientX - grab[0]) / tc.clientWidth * N); }); for (const k of ['pointerup', 'pointercancel']) tc.addEventListener(k, () => { grab = null; });
-const FW = innerWidth < 700 ? 720 : 1280, FH = FW * 9 / 16; let asked = false; tc.width = FW; tc.height = FH;
-const sheet = async k => { const im = await load(`img/film${k}.webp`); for (let j = 0; j < 12; j++) { frames[k * 12 + j] = await createImageBitmap(im, j % 3 * 1280, (j / 3 | 0) * 720, 1280, 720, { resizeWidth: FW, resizeHeight: FH, resizeQuality: 'high' }); if (k * 12 + j === Math.round(tAt)) drawT(); } };
-const tio = new IntersectionObserver(async es => { seen = es.at(-1).isIntersecting; if (!seen || asked) return; asked = true; for (const k of dyn ? [0, 1, 2, 3, 4, 5, 6, 7] : [5, 4, 6, 3, 7, 2, 1, 0]) await sheet(k).catch(() => {}); drawT(); }, { rootMargin: '1800px' }); tio.observe(tc); fill(tpos);
+// ---- camera move: a looping video, fetched a little ahead and only running while it is on screen
+const turn = $('#turn'), tplay = $('#tplay'); let held = false;
+const showT = () => { tplay.textContent = turn.paused ? 'Play' : 'Pause'; };
+tplay.addEventListener('click', () => { held = !turn.paused; if (held) turn.pause(); else turn.play().catch(() => {}); });
+for (const k of ['play', 'pause']) turn.addEventListener(k, showT);
+const ahead = new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) return; ahead.disconnect(); turn.preload = 'auto'; }, { rootMargin: '1500px' }); ahead.observe(turn);
+new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) turn.pause(); else if (!held) turn.play().catch(showT); }, { threshold: .15 }).observe(turn);
 
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
@@ -134,7 +130,6 @@ if (dyn) {
     [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches && !still.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
     [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches && !still.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
     [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1; m.style.clipPath = `inset(0 0 ${(1 - f) * 100}%)`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
-    [() => { const r = tc.getBoundingClientRect(); return clamp((.86 - (r.top + r.height / 2) / innerHeight) / .72); }, v => setT(v * (N - 1))],
     [() => through(setP), v => { if (!glide) return; film.scrollLeft = v * (film.scrollWidth - film.clientWidth); figs.forEach(f => { const r = f.getBoundingClientRect(); f.style.setProperty('--ox', ((r.left + r.width / 2) / innerWidth - .5) * 60 + '%'); }); }],
     [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); }],
   ].map(([read, draw]) => ({ read, draw, at: null }));
