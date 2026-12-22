@@ -1,0 +1,27 @@
+name: Update visits
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: visits
+jobs:
+  visits:
+    runs-on: ubuntu-latest
+    env:
+      GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE || 'pathtraacer' }}
+      GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.GOATCOUNTER_TOKEN != ''
+      - name: Fetch the numbers and draw the charts
+        if: env.GOATCOUNTER_TOKEN != ''
+        run: python3 stats/update.py
+      - name: Save them
+        if: env.GOATCOUNTER_TOKEN != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats
+          git diff --cached --quiet || { git commit -m "Update visits"; git pull --rebase; git push; }

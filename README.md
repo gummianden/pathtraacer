@@ -1,6 +1,6 @@
 # Pathtråcer
 
-A path-traced product photography studio that runs in your browser. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
+A free, open source product photography studio for 3D models. It path traces realistic product pictures in your browser, from STL, 3MF, GLB, GLTF and OBJ files. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
 
 **[Website](https://gummianden.github.io/pathtraacer/)** · **[Try it online](https://gummianden.github.io/pathtraacer/studio/)**
 
@@ -50,6 +50,13 @@ Opening `index.html` directly does not work, because browsers block scripts and 
 - **The picture stays grainy:** give it more samples, or switch on Denoise in Chrome or Edge.
 - **Rendering is slow:** press Ctrl+K and run Speed test. On a laptop, set the browser to the high-performance graphics card in Windows Settings, Display, Graphics.
 - **Your scene is gone:** scenes are kept in the browser for each address. Save with Ctrl+S to keep a file.
+
+## Guides
+
+- [Turn an STL or 3MF file into a product photo](https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/)
+- [Eight product lighting setups](https://gummianden.github.io/pathtraacer/guides/product-lighting-setups/)
+- [A free alternative to KeyShot](https://gummianden.github.io/pathtraacer/guides/free-keyshot-alternative/)
+- [How path tracing works in a browser](https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/)
 
 ## Change it
 
