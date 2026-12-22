@@ -1,7 +1,7 @@
 name: Update visits
 on:
   schedule:
-    - cron: '20 0,6,12,18 * * *'
+    - cron: '7,37 * * * *'
   push:
     branches: [main]
     paths: ['stats/update.py', '.github/workflows/visits.yml']

@@ -72,7 +72,7 @@ def draw(rows, today):
     line = lambda n, v: f'| {n} | {v:,} |\n'
     md = f'''# Visits to the website
 
-Counted without cookies, four times a day. Last updated {today}. All the numbers are in [visits.csv](visits.csv).
+Counted without cookies. GitHub reports a visit after some minutes, and this page is updated about once an hour. Last updated {today}. All the numbers are in [visits.csv](visits.csv).
 
 | | Visits |
 | --- | ---: |

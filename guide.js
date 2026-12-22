@@ -25,6 +25,7 @@ const trap = (box, e) => {
 export function makeStart({ setups, onPick, onImport, onTour, onClose }) {
 	const back = el('div', 'pal'); back.id = 'start'; back.hidden = true;
 	const box = el('div', 'palbox startbox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'startT');
+	box.tabIndex = -1; box.style.outline = 'none';
 	const h = el('h2', null, 'What are you shooting?'); h.id = 'startT';
 	const grid = el('div', 'startgrid');
 	const close = why => { if (back.hidden) return; back.hidden = true; onClose(why); };
@@ -33,14 +34,14 @@ export function makeStart({ setups, onPick, onImport, onTour, onClose }) {
 		const im = el('img'); im.dataset.src = s.img; im.alt = ''; im.width = 240; im.height = 150;
 		b.append(im, el('b', null, s.title), el('span', null, s.text)); grid.append(b);
 	}
-	const foot = el('div', 'startfoot'), keep = button('Keep the current scene', 'btn', () => close('keep'));
+	const foot = el('div', 'startfoot'), keep = button('Keep this scene', 'btn', () => close('keep'));
 	foot.append(button('Take the tour', 'btn', () => { close('tour'); onTour(); }), keep, button('Import your model', 'btn primary', () => { close('import'); onImport(); }));
 	box.append(h, el('p', 'note', 'Pick a light setup to start from. It changes the lights and the backdrop, never your models.'), grid, foot);
 	back.append(box); document.body.append(back);
 	back.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close('keep'); trap(box, e); });
 	back.addEventListener('pointerdown', e => { if (e.target === back) close('keep'); });
 	return {
-		open() { grid.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; delete i.dataset.src; }); back.hidden = false; box.scrollTop = 0; keep.focus({ preventScroll: true }); },
+		open() { grid.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; delete i.dataset.src; }); back.hidden = false; grid.scrollTop = 0; box.focus({ preventScroll: true }); },
 		close, get isOpen() { return !back.hidden; },
 	};
 }
