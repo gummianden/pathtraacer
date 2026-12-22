@@ -149,6 +149,7 @@ def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='
 <link rel="preload" href="{up}fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}guides/page.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="{up}count.js" defer></script>
 </head>
 <body>
 <header><nav class="w" aria-label="Main"><a class="brand" href="{up}{"da/" if lang == "da" else ""}"><img src="{up}icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a>{nav}</nav>{top}</header>
@@ -206,3 +207,8 @@ write('llms.txt', f'''# Pathtråcer
 ## Guides
 
 ''' + ''.join(f"- [{g['h1']}]({B}guides/{g['slug']}/): {g['desc']}\n" for g in G) + '\n## Guides in Danish\n\n' + ''.join(f"- [{DA[k]['h1']}]({url(k, 'da')}): {DA[k]['desc']}\n" for k in EN))
+
+# the front page and the online studio are written by hand; make sure they load the visitor counter
+for p, up in (('index.html', ''), ('studio/index.html', '../')):
+    s = open(p, encoding='utf8', newline='').read()
+    if 'count.js' not in s: open(p, 'w', encoding='utf8', newline='').write(s.replace('</head>', f'<script src="{up}count.js" defer></script>\n</head>', 1))
