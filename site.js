@@ -122,7 +122,7 @@ const ahead = new IntersectionObserver(async es => { if (!es.at(-1).isIntersecti
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
 const film = $('#film'); let glide = false, pace = 1; SETUPS.forEach(([n, t], i) => film.append(el('figure', {}, el('img', { src: `img/s${i}.webp`, alt: `The speaker in the ${n} setup`, width: 640, height: 480, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: n }), t))));
-const slide = d => glide ? glideTo(scrollY + d * (film.firstChild.offsetWidth + 16) * pace) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
+const slide = d => glide ? glideTo(scrollY + d * (film.firstChild.offsetWidth + 16) * pace) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); const ends = () => { const m = film.scrollWidth - film.clientWidth; $('#prev').disabled = film.scrollLeft < 4; $('#next').disabled = film.scrollLeft > m - 4; }; film.addEventListener('scroll', ends, { passive: true }); requestAnimationFrame(ends); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
 
 // ---- scroll: one loop eases every scroll-driven part towards where the page is
 if (dyn) {
@@ -150,8 +150,13 @@ const KEYS = { 'Find and undo': 'Ctrl+K|Search everything;?|Show this list;Ctrl+
 for (const [h, s] of Object.entries(KEYS)) $('#keys').append(el('div', {}, el('h3', { textContent: h }), ...s.split(';').map(x => { const [k, t] = x.split('|'); return el('p', {}, el('span', { textContent: t }), el('kbd', { textContent: k })); })));
 
 // ---- screenshots open on top of the page; on a phone they are shown large and can be moved sideways
-{ const box = $('#zoom'), im = box.querySelector('img'), pan = box.querySelector('div');
-  for (const a of document.querySelectorAll('#app a')) a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return; e.preventDefault(); im.src = a.getAttribute('href'); im.alt = a.querySelector('img').alt; box.querySelector('p').textContent = im.alt; box.showModal(); const mid = () => { pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2; }; im.decode().then(mid, () => {}); });
+{ const box = $('#zoom'), im = box.querySelector('img'), pan = box.querySelector('div'), links = [...document.querySelectorAll('#app a')]; let at = 0;
+  const big = (on, x = .5, y = .5) => { box.classList.toggle('big', on); pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) * x; pan.scrollTop = (pan.scrollHeight - pan.clientHeight) * y; };
+  const show = k => { at = (k + links.length) % links.length; const a = links[at]; im.src = a.getAttribute('href'); im.alt = a.querySelector('img').alt; box.querySelector('p').textContent = `${a.dataset.name}, ${at + 1} of ${links.length}`; im.decode().catch(() => {}).then(() => big(false, innerWidth > 720 ? .5 : [.45, 0, .5, 1][at], 0)); };
+  links.forEach((a, k) => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return; e.preventDefault(); box.showModal(); show(k); }));
+  $('#zprev').addEventListener('click', () => show(at - 1)); $('#znext').addEventListener('click', () => show(at + 1));
+  box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+  im.addEventListener('click', e => { const r = im.getBoundingClientRect(); big(!box.classList.contains('big'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
   box.addEventListener('click', e => { if (e.target === box || e.target === pan) box.close(); }); }
 { const m = $('#menu'); m.addEventListener('click', e => { if (e.target.closest('a')) m.open = false; }); addEventListener('pointerdown', e => { if (m.open && !m.contains(e.target)) m.open = false; }); addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; }); }
 }

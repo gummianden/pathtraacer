@@ -114,9 +114,12 @@ nav .btn{min-height:44px;padding:8px 18px;margin-left:8px;white-space:nowrap}
 #menu div{position:absolute;right:0;top:52px;display:grid;min-width:210px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 18px 50px -12px #3d0d1580}nav #menu div a{display:flex!important;padding-inline:14px;border-radius:10px}#menu div a:active{background:#f8e6e3}
 @media(max-width:720px){#menu{display:block}}
 /* screenshots, large */
-#zoom{border:0;padding:0;background:none;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;overflow:hidden}#zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:14px clamp(14px,3vw,40px)}#zoom::backdrop{background:#1b1213fa}:root:has(#zoom[open]){overflow:hidden}
-#zoom form{justify-self:end}#zoom div{display:grid;overflow:auto;overscroll-behavior:contain}#zoom img{margin:auto;max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;border-radius:12px}#zoom p{margin:0 auto;color:#fff;max-width:60em;text-align:center;font-size:1rem}#zoom .btn{background:#fff;color:var(--wine)}
-@media(max-width:720px){#zoom div{justify-content:start}#zoom img{max-width:none;max-height:none;width:auto;height:min(68vh,620px);margin:auto 0}}
+#zoom{border:0;padding:0;background:none;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;overflow:hidden;outline:0}#zoom[open]{display:block}#zoom::backdrop{background:#1b1213fa}:root:has(#zoom[open]){overflow:hidden}
+#zoom form{position:absolute;right:12px;top:10px;z-index:2}#zoom>div{position:absolute;inset:64px 0 64px;display:flex;overflow:auto;overscroll-behavior:contain;outline:0}#zoom img{flex:none;margin:auto;max-width:none;width:min(100vw - 24px,2400px);height:auto;border-radius:10px;cursor:zoom-in}#zoom.big img{width:max(2400px,150vw);cursor:zoom-out}
+#zoom footer{position:absolute;inset:auto 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0;background:none}#zoom p{margin:0;color:#fff;text-align:center}#zoom .btn{min-height:44px;padding:8px 18px;background:#fff;color:var(--wine)}
+@media(max-width:720px){#zoom img{width:auto;height:calc(100dvh - 128px)}#zoom.big img{width:auto;height:calc((100dvh - 128px)*1.7)}}
+@media(max-width:720px){.pitch .row .btn{order:2}.pitch .row .btn.line{order:1;background:var(--wine);color:#fff;border-color:var(--wine)}.pitch .row .btn:not(.line){background:none;color:inherit;border-color:currentColor}}
+.arrows button:disabled{opacity:.35;cursor:default}
 /* the program */
 #app{background:#f8e6e3}#app a{display:block;cursor:zoom-in;border-radius:clamp(8px,1vw,16px)}#app picture{display:block;border-radius:inherit}#app img{width:100%;border-radius:inherit;box-shadow:0 1px 2px #3d0d1533,0 24px 60px -18px #3d0d1566}#app .head+a{margin-top:44px}
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;margin-top:48px}.apps img{aspect-ratio:1.26;object-fit:cover}.apps h3{margin-top:22px;font-size:1.2rem}.apps p{margin-top:8px;max-width:30em}
@@ -268,11 +271,11 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 
 <section id="app"><div class="w">
   <div class="head"><h2>The whole studio in one window</h2><p>Materials on the left, your set in the middle, everything else on the right. The picture clears up while you work, so what you see is what you will save.</p></div>
-  <a href="img/app-work.webp?v=1" aria-label="Open the work picture in full size"><picture><source media="(max-width:640px)" srcset="img/app-work-s.webp?v=1"><img src="img/app-work.webp?v=1" alt="Pathtråcer with an orange speaker, a succulent, a vase and an apple in leafy sunlight, the material list on the left and the object list on the right" width="2400" height="1500" loading="lazy"></picture></a>
+  <a href="img/app-work.webp?v=1" data-name="The whole window" aria-label="The whole window, open large"><picture><img src="img/app-work.webp?v=1" alt="Pathtråcer with an orange speaker, a succulent, a vase and an apple in leafy sunlight, the material list on the left and the object list on the right" width="2400" height="1500" loading="lazy"></picture></a>
   <div class="apps">
-    <div><a href="img/app-mat.webp?v=1" aria-label="Open the mat picture in full size"><img src="img/app-mat-s.webp?v=1" alt="The material editor with texture layers for fingerprints, scratches and grain on an orange speaker" width="1520" height="1206" loading="lazy"></a><h3>Build materials in layers</h3><p>Stack grain, scratches and fingerprints on any surface, and set the scale and strength of each one.</p></div>
-    <div><a href="img/app-split.webp?v=1" aria-label="Open the split picture in full size"><img src="img/app-split-s.webp?v=1" alt="Two views side by side: the picture on the left, the lamps around the speaker on the right" width="1520" height="1206" loading="lazy"></a><h3>Light it from a second view</h3><p>Keep the shot on one side and walk around the lamps on the other.</p></div>
-    <div><a href="img/app-look.webp?v=1" aria-label="Open the look picture in full size"><img src="img/app-look-s.webp?v=1" alt="The light theme with colour controls next to a white speaker in teal and orange light" width="1520" height="1206" loading="lazy"></a><h3>Finish the colours</h3><p>Seven ready-made looks and full colour controls, in a dark or a light interface.</p></div>
+    <div><a href="img/app-mat.webp?v=1" data-name="Material layers" aria-label="Material layers, open large"><img src="img/app-mat-s.webp?v=1" alt="The material editor with texture layers for fingerprints, scratches and grain on an orange speaker" width="1520" height="1206" loading="lazy"></a><h3>Build materials in layers</h3><p>Stack grain, scratches and fingerprints on any surface, and set the scale and strength of each one.</p></div>
+    <div><a href="img/app-split.webp?v=1" data-name="Second view" aria-label="Second view, open large"><img src="img/app-split-s.webp?v=1" alt="Two views side by side: the picture on the left, the lamps around the speaker on the right" width="1520" height="1206" loading="lazy"></a><h3>Light it from a second view</h3><p>Keep the shot on one side and walk around the lamps on the other.</p></div>
+    <div><a href="img/app-look.webp?v=1" data-name="Colour and looks" aria-label="Colour and looks, open large"><img src="img/app-look-s.webp?v=1" alt="The light theme with colour controls next to a white speaker in teal and orange light" width="1520" height="1206" loading="lazy"></a><h3>Finish the colours</h3><p>Seven ready-made looks and full colour controls, in a dark or a light interface.</p></div>
   </div>
 </div></section>
 
@@ -370,9 +373,9 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
   </div>
 </div></section>
 </main>
-<dialog id="zoom" aria-label="Picture in full size"><form method="dialog"><button class="btn">Close</button></form><div><img src="data:," alt=""></div><p></p></dialog>
+<dialog id="zoom" aria-label="Picture in full size"><form method="dialog"><button class="btn">Close</button></form><div tabindex="-1"><img src="data:," alt=""></div><footer><button class="btn" id="zprev" type="button">Previous</button><p aria-live="polite"></p><button class="btn" id="znext" type="button">Next</button></footer></dialog>
 <footer><div class="w"><div><b style="font-stretch:110%;font-size:1.1rem">Pathtråcer</b><p><strong>All pictures and videos on this site are rendered with Pathtråcer.</strong> They are denoised with Open Image Denoise and toned for the web, and the film has extra in-between frames for smoother motion. The speaker is a made-up product.</p><p>Built on three.js, three-gpu-pathtracer, Open Image Denoise, <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a>.</p></div>
 <div class="row"><a href="#download">Download</a><a href="guides/">Guides</a><a href="#help">Help</a><a href="studio/">Try it online</a><a href="da/" lang="da" hreflang="da">Dansk</a></div></div></footer>
-<script src="site.js?v=c26d26be"></script>
+<script src="site.js?v=78d67af3"></script>
 </body>
 </html>
