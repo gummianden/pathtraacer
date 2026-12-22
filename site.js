@@ -6,6 +6,21 @@ const dyn = document.documentElement.classList.contains('dyn');
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const lin = hex => [1, 3, 5].map(k => { const c = parseInt(hex.slice(k, k + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 
+// ---- smooth scroll: a mouse wheel moves in steps of 120, so the page glides after it. Trackpads, touch, keys and the scroll bar stay native
+const glideTo = (() => {
+  let to = 0, at = 0, raf = 0, last = 0;
+  const end = () => document.documentElement.scrollHeight - innerHeight, stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const step = now => { if (Math.abs(scrollY - at) > 3) { raf = 0; return; } const d = to - at; at = Math.abs(d) < .6 ? to : at + d * (1 - Math.exp(-Math.min(100, Math.max(0, now - last)) / 115)); last = now; scrollTo({ top: at, behavior: 'instant' }); raf = at === to ? 0 : requestAnimationFrame(step); };
+  const go = y => { if (!raf) { at = scrollY; last = performance.now(); } to = Math.min(end(), Math.max(0, y)); if (!raf && to !== at) raf = requestAnimationFrame(step); };
+  addEventListener('wheel', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.shiftKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.cancelable) return;
+    const w = e.wheelDeltaY; if (!w || w % 120 || (!e.deltaMode && Math.abs(e.deltaY) < 40)) { stop(); return; }
+    e.preventDefault(); go((raf ? to : scrollY) + e.deltaY * [1, 34, innerHeight * .9][e.deltaMode]);
+  }, { passive: false });
+  for (const k of ['keydown', 'pointerdown', 'mousedown', 'touchstart']) addEventListener(k, stop, { passive: true, capture: true });
+  return go;
+})();
+
 // ---- pictures as light: each layer is stored as the square root of linear light, divided by its own maximum
 const TONE = `
 vec3 tone(vec3 x){ x=max(x,0.); float m=max(max(x.r,x.g),x.b),k=.72; float r=m>k?(k+(1.-k)*(1.-exp(-(m-k)/(1.-k)/1.6)))/m:1.; vec3 y=x*r; float w=clamp((m-1.)/6.,0.,.6); return mix(y,vec3(max(max(y.r,y.g),y.b)),w); }
@@ -23,7 +38,7 @@ function glView(canvas, frag, images) {
 const fallback = (canvas, src) => load(src).then(i => { canvas.width = i.width; canvas.height = i.height; canvas.getContext('2d')?.drawImage(i, 0, 0); });
 
 // ---- hero: four lamps
-const LAMPS = [['key', 'Softbox', .36, '#ffffff'], ['rim', 'Strip light', .5, '#ffffff'], ['window', 'Window', .56, '#ffe2bd'], ['env', 'Room light', .42, '#ffffff']];
+const LAMPS = [['key', 'Softbox', 0, '#ffffff'], ['rim', 'Strip light', .35, '#ffffff'], ['window', 'Window', .64, '#ffe2bd'], ['env', 'Room light', .1, '#ffffff']];
 const lamps = LAMPS.map(([id, name, v, color]) => ({ id, name, v, color, home: v }));
 const host = $('#lamps'); host.append(el('p', { className: 'tip', textContent: 'Drag to dim a light. Click a circle to change its colour.' })); let drawMix = () => {}, seqId = 0, touched = false; host.addEventListener('pointerdown', () => { touched = true; });
 for (const l of lamps) {
@@ -50,11 +65,11 @@ fetch('img/scale.json').then(r => r.json()).then(async scale => {
   const mix = $('#mix');
   try {
     const imgs = await Promise.all(lamps.map(l => load(`img/hero-${l.id}.webp`)));
-    // fills the box, never crops top or bottom on wide screens, keeps the speaker in view and lets the left side melt into the page colour
+    // fills the box, never crops top or bottom on wide screens, keeps the speaker in view and adds the page colour to the left side. Opaque, because browsers disagree on see-through canvases
     const draw = glView(mix, `uniform sampler2D t0,t1,t2,t3; uniform vec3 c0,c1,c2,c3; uniform float wide;
       void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(1.-s.x,(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s;
       vec3 e=texture2D(t0,q).rgb,f=texture2D(t1,q).rgb,g=texture2D(t2,q).rgb,h=texture2D(t3,q).rgb; vec3 x=e*e*c0+f*f*c1+g*g*c2+h*h*c3;
-      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y):smoothstep(0.,.16,1.-uv.y); gl_FragColor=vec4(y,m); }`, imgs);
+      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y):smoothstep(0.,.16,1.-uv.y); vec3 bg=vec3(231.,154.,148.)/255.; gl_FragColor=vec4(wide>.5?min(bg*(1.-m)+y,1.):mix(bg,y,m),1.); }`, imgs);
     if (!draw) return fallback(mix, 'img/hero.jpg');
     let raf = 0; drawMix = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const u = { wide: innerWidth > 900 ? 1 : 0 }; lamps.forEach((l, i) => { const g = l.v ** 2 * 2.6 * scale['hero-' + l.id]; u['c' + i] = lin(l.color).map(c => c * g); }); draw(u); }); };
     const fit = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.min(2400, Math.round(mix.clientWidth * d)), h = Math.round(w * mix.clientHeight / mix.clientWidth); if (mix.width !== w || mix.height !== h) { mix.width = w; mix.height = h; } drawMix(); };
@@ -88,7 +103,7 @@ const wide = matchMedia('(min-width:901px) and (min-height:600px)'), matPin = ()
 MATS.forEach((name, i) => {
   const im = el('img', { src: `img/m${i}.webp`, alt: `Ribbed speaker in ${name.toLowerCase()}`, width: 800, height: 800, className: i === 3 ? 'on' : '' }); if (i !== 3) im.setAttribute('aria-hidden', 'true'); $('#matbig').append(im);
   const b = el('button', { type: 'button' }, el('img', { src: `img/m${i}s.webp`, alt: '', width: 240, height: 240 }), name); b.setAttribute('aria-pressed', i === 3);
-  b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), st = r.firstElementChild, t = r.getBoundingClientRect().top + scrollY - (innerHeight - st.offsetHeight) / 2; scrollTo({ top: t + (r.offsetHeight - st.offsetHeight) * i / 5, behavior: still.matches ? 'auto' : 'smooth' }); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
+  b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), st = r.firstElementChild, t = r.getBoundingClientRect().top + scrollY - (innerHeight - st.offsetHeight) / 2; glideTo(t + (r.offsetHeight - st.offsetHeight) * i / 5); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
 });
 
 // ---- camera move: real frames, played there and back
@@ -106,7 +121,7 @@ const tio = new IntersectionObserver(async es => { seen = es.at(-1).isIntersecti
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
 const film = $('#film'); let glide = false, pace = 1; SETUPS.forEach(([n, t], i) => film.append(el('figure', {}, el('img', { src: `img/s${i}.webp`, alt: `The speaker in the ${n} setup`, width: 640, height: 480, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: n }), t))));
-const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16) * pace, behavior: still.matches ? 'auto' : 'smooth' }) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
+const slide = d => glide ? glideTo(scrollY + d * (film.firstChild.offsetWidth + 16) * pace) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
 
 // ---- scroll: one loop eases every scroll-driven part towards where the page is
 if (dyn) {
