@@ -1,6 +1,6 @@
 # Pathtråcer
 
-A free, open source product photography studio for 3D models. It path traces realistic product pictures in your browser, from STL, 3MF, GLB, GLTF and OBJ files. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
+A free, open source 3D product renderer and photo studio for 3D models, and a KeyShot alternative for product pictures. It path traces realistic product pictures in your browser, from STL, 3MF, GLB, GLTF and OBJ files. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
 
 **[Website](https://gummianden.github.io/pathtraacer/)** · **[Try it online](https://gummianden.github.io/pathtraacer/studio/)**
 
