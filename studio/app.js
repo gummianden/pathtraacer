@@ -4342,7 +4342,6 @@ function openDlg(mode) {
 	hidePreview(); $('#rSave').disabled = true; $('#rGo').disabled = false; $('#rGo').textContent = 'Start render';
 	setDlgMode(mode); linNote();
 	dlg.classList.add('on');
-	if (mode !== 'anim') firstTip('format');
 	$('#rGo').focus();
 }
 $('#btnRender').addEventListener('click', openDlg);
@@ -4778,7 +4777,6 @@ const TIPS = makeTips({
 	look: ['#t-look', 'Hold L while the pointer is over the picture to compare with and without the look.'],
 	split: ['#lefttools .ovgrp:last-child', 'You now have two views. The new one is free to look around in while the other stays the camera. Drag the bar between them to resize.'],
 	dock: ['#dock', 'To animate the camera, frame the first shot and press Add key. Move the playhead, frame the next shot and add another.'],
-	format: ['#rFmt', 'For editing in Photoshop, pick PNG 16-bit, or a 32-bit format to keep all the light above white.'],
 }, S.intro.tips, () => !S.intro.quiet && booted && !startScreen.isOpen && !tour.isOpen && !rendering, save);
 const tour = makeTour([
 	{ at: ['#frame', '#stage'], pad: 0, title: 'This is your shot', text: 'Drag to look around and scroll to zoom. Everything inside the frame ends up in the picture. Click an object to select it.' },
@@ -4793,7 +4791,7 @@ const tour = makeTour([
 	{ at: ['#btnSearch'], title: 'Find anything', text: 'Search every tool, setting and material by name (Ctrl+K). The logo brings back the start screen, and the tour is at the bottom of the panel.' },
 ], done => { S.intro.start = 1; save(); openTab('scene'); if (done) toast('That was the tour'); });
 const startScreen = makeStart({
-	setups: [['Soft studio light', 'A safe start for any product'], ['White web shop', 'Bright and nearly shadowless'], ['Dark premium', 'Black set, glowing edges'], ['Clean edges', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun'], ['Leafy sunset', 'Lifestyle mood through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Flat lay', 'Straight from above']]
+	setups: [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless'], ['Low key black', 'Black set, glowing edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun'], ['Leafy sunset', 'Lifestyle mood through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']]
 		.map(([title, text], i) => ({ title, text, i, img: `setups/${i}.jpg` })),
 	onPick: async s => { showLoading('Setting up the light'); try { await applyStudio(STUDIOS[s.i]); } finally { hideLoading(); } },
 	onImport: importDialog,

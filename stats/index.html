@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visits | Pathtråcer</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icon.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="../guides/page.css">
+<style>
+.big{display:flex;flex-wrap:wrap;gap:20px 64px;margin-top:40px}.big b{display:block;font-size:clamp(2.4rem,2rem + 2vw,3.6rem);font-weight:680;font-stretch:115%;line-height:1}.big span{display:block;margin-top:8px}
+.bars{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:10px 16px;margin-top:22px;align-items:center}.bars span{overflow-wrap:anywhere;max-width:15em}.bars i{display:flex;align-items:center;gap:10px;font-style:normal}.bars i::before{content:"";height:18px;min-width:4px;width:calc(var(--v)*(100% - 48px));border-radius:0 4px 4px 0;background:#c2410c}
+.cols{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:26px;border-bottom:1px solid var(--line)}.cols i{flex:1;max-width:24px;height:calc(var(--v)*100%);min-height:0;border-radius:4px 4px 0 0;background:#c2410c}.axis{display:flex;justify-content:space-between;margin-top:8px;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><nav class="w" aria-label="Main"><a class="brand" href="../"><img src="../icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a><a href="https://github.com/gummianden/pathtraacer/tree/main/stats">Numbers on GitHub</a></nav><div class="w top"><h1>Visits</h1><p class="lead">Read live from GitHub each time you open this page. A new visit shows up after some minutes.</p></div></header>
+<main class="w"><div id="out" aria-live="polite"><p>Reading the numbers…</p></div></main>
+<script type="module">
+const R = 'https://raw.githubusercontent.com/gummianden/pathtraacer/main/stats/', out = document.getElementById('out');
+const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, nf = new Intl.NumberFormat('en');
+const country = new Intl.DisplayNames('en', { type: 'region' });
+const SRC = { chatgpt: 'ChatGPT', github: 'GitHub', youtube: 'YouTube', linkedin: 'LinkedIn', hackernews: 'Hacker News', duckduckgo: 'DuckDuckGo', makerworld: 'MakerWorld', alternativeto: 'AlternativeTo', x: 'X', direct: 'Direct or unknown', other: 'Other sites' };
+const PAGES = { home: 'Front page', studio: 'Studio (the program)', guides: 'Guides', da: 'Front page, Danish', 'da-guides': 'Guides, Danish' };
+const nice = s => (s = s.replace(/-/g, ' '))[0].toUpperCase() + s.slice(1);
+const names = { country: k => k === 'unknown' ? 'Unknown' : country.of(k), source: k => SRC[k] || nice(k), page: k => PAGES[k] || (k.startsWith('da-guides-') ? 'Danish guide: ' + nice(k.slice(10)) : k.startsWith('guides-') ? 'Guide: ' + nice(k.slice(7)) : nice(k)) };
+const bars = (title, rows) => { const m = Math.max(1, ...rows.map(r => r[1])), g = el('div', { className: 'bars' }); for (const [n, v] of rows.slice(0, 15)) { const i = el('i', {}, nf.format(v)); i.style.setProperty('--v', v / m); g.append(el('span', { textContent: n }), i); } return [el('h2', { textContent: title }), rows.length ? g : el('p', { textContent: 'Nothing counted yet.' })]; };
+try {
+  const [rel, base, csv] = await Promise.all([fetch('https://api.github.com/repos/gummianden/pathtraacer/releases/tags/visits').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), fetch(R + 'tests.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch(R + 'visits.csv', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '')]);
+  const c = {}; for (const a of rel.assets) { const n = a.name.replace('.txt', ''), v = a.download_count - (base[n] || 0); if (v > 0) c[n] = v; }
+  const group = k => Object.entries(c).filter(([n]) => n.startsWith(k + '-')).map(([n, v]) => [names[k](n.slice(k.length + 1)), v]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const days = csv.trim().split('\n').slice(1).filter(l => l.split(',')[1] === 'total').map(l => { const p = l.split(','); return [p[0], +p.at(-1)]; }), total = c.visit || 0, saved = days.reduce((s, d) => s + d[1], 0), today = new Date().toISOString().slice(0, 10);
+  // visits that GitHub has counted but the daily table has not picked up yet belong to today
+  if (total > saved) { const d = days.find(d => d[0] === today); d ? d[1] += total - saved : days.push([today, total - saved]); }
+  const last = days.slice(-30), m = Math.max(1, ...last.map(d => d[1])), cols = el('div', { className: 'cols' }); for (const [d, v] of last) { const i = el('i', { title: `${d}: ${v}` }); i.style.setProperty('--v', v / m); cols.append(i); }
+  const f = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  out.replaceChildren(el('div', { className: 'big' }, el('div', {}, el('b', { textContent: nf.format(total) }), el('span', { textContent: 'visits in all' })), el('div', {}, el('b', { textContent: nf.format(days.find(d => d[0] === today)?.[1] || 0) }), el('span', { textContent: 'today' }))),
+    el('h2', { textContent: 'Visits per day' }), cols, el('div', { className: 'axis' }, el('span', { textContent: last.length ? f(last[0][0]) : '' }), el('span', { textContent: `Busiest day: ${m}` }), el('span', { textContent: last.length > 1 ? f(last.at(-1)[0]) : '' })),
+    ...bars('Countries', group('country')), ...bars('Where visitors come from', group('source')), ...bars('Page views', group('page')),
+    el('p', { style: 'margin-top:48px', textContent: 'Counted without cookies. The country is a guess from the time zone of the visitor’s clock. To leave out your own visits, open the front page once with #ignore-me at the end of the address.' }));
+} catch (e) { out.replaceChildren(el('p', { textContent: String(e.message) === '403' || String(e.message) === '429' ? 'GitHub allows a limited number of looks per hour. Try again a little later.' : 'The numbers could not be read right now. Try again in a moment.' })); }
+</script>
+</body>
+</html>

@@ -40,7 +40,7 @@ th{font-weight:650}
 .btn.line{background:none;color:inherit}.btn.line:hover{background:var(--wine);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 40px;margin-top:36px}
-.list h2{margin:16px 0 0;font-size:1.35rem}.list img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+.list h2{margin:16px 0 0;font-size:1.35rem}.list img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%;border-radius:16px}
 footer{background:var(--wine);color:#fff;padding-block:44px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 footer p{margin:0;max-width:36em}footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}

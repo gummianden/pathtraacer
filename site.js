@@ -13,7 +13,7 @@ const glideTo = (() => {
   const step = now => { if (Math.abs(scrollY - at) > 3) { raf = 0; return; } const d = to - at; at = Math.abs(d) < .6 ? to : at + d * (1 - Math.exp(-Math.min(100, Math.max(0, now - last)) / 115)); last = now; scrollTo({ top: at, behavior: 'instant' }); raf = at === to ? 0 : requestAnimationFrame(step); };
   const go = y => { if (!raf) { at = scrollY; last = performance.now(); } to = Math.min(end(), Math.max(0, y)); if (!raf && to !== at) raf = requestAnimationFrame(step); };
   addEventListener('wheel', e => {
-    if (e.defaultPrevented || e.ctrlKey || e.shiftKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.cancelable) return;
+    if (e.defaultPrevented || document.querySelector('dialog[open]') || e.ctrlKey || e.shiftKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.cancelable) return;
     const w = e.wheelDeltaY; if (!w || w % 120 || (!e.deltaMode && Math.abs(e.deltaY) < 40)) { stop(); return; }
     e.preventDefault(); go((raf ? to : scrollY) + e.deltaY * [1, 34, innerHeight * .9][e.deltaMode]);
   }, { passive: false });
@@ -49,11 +49,11 @@ for (const l of lamps) {
   fill(r); const d = el('div', { className: 'lamp' }, c, el('label', { htmlFor: r.id, textContent: l.name }), r); host.append(d);
 }
 const seqBtn = el('button', { type: 'button', className: 'btn play', textContent: 'Play the light' }); host.append(seqBtn);
-const stopSeq = () => { cancelAnimationFrame(seqId); seqId = 0; seqBtn.textContent = 'Play the light'; };
+const stopSeq = () => { cancelAnimationFrame(seqId); seqId = 0; seqBtn.textContent = 'Play the light'; seqBtn.classList.remove('line'); };
 // one lamp after another comes up, the way a set is lit
 function playSeq() {
   if (seqId) { stopSeq(); return; }
-  const t0 = performance.now(), from = lamps.map(l => l.v), ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 4; seqBtn.textContent = 'Stop';
+  const t0 = performance.now(), from = lamps.map(l => l.v), ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 4; seqBtn.textContent = 'Stop'; seqBtn.classList.add('line');
   const order = [2, 1, 3, 0], solo = [.75, .9, 0, 0];
   const step = now => { const t = (now - t0) / 1000;
     lamps.forEach((l, i) => { const k = order.indexOf(i), out = ease(t / .7), up = ease((t - .8 - k * 1.25) / 1.5); const peak = i === 2 ? Math.max(0, 1 - Math.abs(t - 1.7) / 1.6) * .45 : 0; l.v = Math.min(1, from[i] * (1 - out) * (t < .8 ? 1 : 0) + l.home * up + peak * up); if (i === 3) l.v = Math.max(l.v, .1); l.show(); });
@@ -67,7 +67,7 @@ fetch('img/scale.json').then(r => r.json()).then(async scale => {
     const imgs = await Promise.all(lamps.map(l => load(`img/hero-${l.id}.webp`)));
     // fills the box, never crops top or bottom on wide screens, keeps the speaker in view and adds the page colour to the left side. Opaque, because browsers disagree on see-through canvases
     const draw = glView(mix, `uniform sampler2D t0,t1,t2,t3; uniform vec3 c0,c1,c2,c3; uniform float wide,edge,text;
-      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(max(1.-s.x,.933-edge*s.x),(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s; float e1=o.x+s.x,d1=e1-.94; if(wide>.5&&e1>1.&&q.x>.94){ q.x=.94+.06*(1.-pow(1.-min((q.x-.94)/d1,1.),d1/.06)); }
+      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(max(1.-s.x,.933-edge*s.x),(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s; if(wide>.5&&q.x<0.) q.y=min(q.y-q.x*.307,1.); float e1=o.x+s.x,d1=e1-.94; if(wide>.5&&e1>1.&&q.x>.94){ q.x=.94+.06*(1.-pow(1.-min((q.x-.94)/d1,1.),d1/.06)); }
       vec3 e=texture2D(t0,q).rgb,f=texture2D(t1,q).rgb,g=texture2D(t2,q).rgb,h=texture2D(t3,q).rgb; vec3 x=e*e*c0+f*f*c1+g*g*c2+h*h*c3;
       vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y)*mix(1.,smoothstep(text-.03,text+.11,uv.x),smoothstep(1.5,1.75,a)):smoothstep(0.,.16,1.-uv.y); vec3 bg=vec3(231.,154.,148.)/255.; gl_FragColor=vec4(wide>.5?min(bg*(1.-m)+y,1.):mix(bg,y,m),1.); }`, imgs);
     if (!draw) return fallback(mix, 'img/hero.jpg');
@@ -148,4 +148,10 @@ if (dyn) {
 // ---- shortcuts
 const KEYS = { 'Find and undo': 'Ctrl+K|Search everything;?|Show this list;Ctrl+Z|Undo;Ctrl+Shift+Z|Redo;Ctrl+S|Save the scene;Ctrl+O|Open a scene', 'Objects': 'G|Move;R|Rotate;S|Scale;F|Frame the selection;Shift+D|Duplicate;H|Hide or show;Alt+H|Show everything;Delete|Remove;Esc|Deselect', 'Camera': '1 to 6|Ready-made views;Home|Frame the whole scene;T|Turntable;I|Add a camera key;Space|Play the animation', 'View and render': 'F12|Render;P|Pause path tracing;V|Split view;O|Overlays;L|Hold to see it without the look;D|Hold to see it before denoising' };
 for (const [h, s] of Object.entries(KEYS)) $('#keys').append(el('div', {}, el('h3', { textContent: h }), ...s.split(';').map(x => { const [k, t] = x.split('|'); return el('p', {}, el('span', { textContent: t }), el('kbd', { textContent: k })); })));
+
+// ---- screenshots open on top of the page; on a phone they are shown large and can be moved sideways
+{ const box = $('#zoom'), im = box.querySelector('img'), pan = box.querySelector('div');
+  for (const a of document.querySelectorAll('#app a')) a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return; e.preventDefault(); im.src = a.getAttribute('href'); im.alt = a.querySelector('img').alt; box.querySelector('p').textContent = im.alt; box.showModal(); const mid = () => { pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2; }; im.decode().then(mid, () => {}); });
+  box.addEventListener('click', e => { if (e.target === box || e.target === pan) box.close(); }); }
+{ const m = $('#menu'); m.addEventListener('click', e => { if (e.target.closest('a')) m.open = false; }); addEventListener('pointerdown', e => { if (m.open && !m.contains(e.target)) m.open = false; }); addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; }); }
 }
