@@ -1,16 +1,16 @@
-# Pathtråce
+# Pathtråcer
 
 A path-traced product photography studio that runs in your browser. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
 
-**[Website](https://gummianden.github.io/pathtraace/)** · **[Try it online](https://gummianden.github.io/pathtraace/studio/)**
+**[Website](https://gummianden.github.io/pathtraacer/)** · **[Try it online](https://gummianden.github.io/pathtraacer/studio/)**
 
 ![Ribbed orange speaker lit by a softbox, a strip light and a window](docs/hero.jpg)
 
 ## Get it
 
-Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/pathtraace/archive/refs/heads/main.zip)), or clone it:
+Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/pathtraacer/archive/refs/heads/main.zip)), or clone it:
 
-    git clone https://github.com/gummianden/pathtraace.git
+    git clone https://github.com/gummianden/pathtraacer.git
 
 ## Start it
 
