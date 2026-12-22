@@ -172,7 +172,9 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 .pin{position:relative}
 .dyn #mix{transform-origin:72% 60%}
 .dyn #gwrap{clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
-.dyn #gwrap,.dyn .grade{width:min(100%,104svh);margin-inline:auto}
+@media (min-width:701px){#gr{aspect-ratio:1.9;width:100%;height:auto;max-height:max(78svh,380px);object-fit:cover;object-position:50% 10%}}
+@media (min-width:701px) and (max-height:900px){#gr{object-position:50% 25%}}
+@media (min-width:701px) and (max-height:720px){#gr{object-position:50% 50%}}
 .still,html:not(.dyn) .scrolls{display:none}html:not(.dyn) .still{display:grid}
 /* the film: text above on upright screens, beside it on wide ones; it plays while it passes through the window */
 .dyn #move .stage{display:grid;gap:28px}
