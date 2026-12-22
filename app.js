@@ -2628,23 +2628,20 @@ async function newScene() {
 	pushUndo('New scene', before);
 	buildOutliner(); buildMatCol(); refreshTab();
 }
-// the scene a first visit opens with: a glossy sphere on a terrazzo podium, a plant, soft studio light
+// the scene a first visit opens with: the speaker from the website, a plant, soft studio light
 async function startScene() {
 	S.anim = Object.assign(structuredClone(DEF.anim), { vfmt: S.anim.vfmt, vspp: S.anim.vspp }); ANIM.t = 0; animChanged();
-	const pod = makePrim('podium', ensureLib('Marble polished').id); pod.name = 'Podium'; pod.root.name = 'Podium';
-	addRec(pod, { silent: true });
-	const sph = makePrim('sphere', ensureLib('PETG orange').id); sph.root.position.y = 40;
-	addRec(sph, { silent: true });
-	const cube = makePrim('cube', ensureLib('Brushed aluminium').id); cube.name = 'Rounded cube'; cube.root.scale.setScalar(0.55); cube.root.position.set(78, 40, 30); cube.root.rotation.y = deg(28);
-	addRec(cube, { silent: true });
-	try { const plant = await addAmbience('potted_plant_04', { silent: true }); plant.root.position.set(-250, 0, -300); dropToFloor(plant.root); } catch (e) { /* the plant is optional */ }
+	let hero = null;
+	try {
+		const files = [{ name: 'Speaker.glb', bytes: await (await fetch('start/speaker.glb')).arrayBuffer() }], rec = { kind: 'model', id: uid('o') }, { root } = await parseModel(files, rec.id), key = uid('a');
+		ASSETS.set(key, files); Object.assign(rec, { name: 'Speaker', root, asset: key }); dropToFloor(root); addRec(rec, { silent: true }); hero = root;
+	} catch (e) { console.warn('start model', e); const p = makePrim('sphere', ensureLib('PETG orange').id); addRec(p, { silent: true }); hero = p.root; }
+	try { const plant = await addAmbience('potted_plant_04', { silent: true }); plant.root.position.set(-150, 0, -120); plant.root.rotation.y = 0.4; plant.root.scale.setScalar(0.62); dropToFloor(plant.root); } catch (e) { /* the plant is optional */ }
 	await applyStudio(STUDIOS[0], { quiet: true, noUndo: true });
 	Object.assign(S.look, structuredClone(LOOK_DEF), structuredClone(LOOK_PRESETS[0][3]));
 	S.focal = 70;
 	select(null);
-	const hero = new THREE.Box3().setFromObject(pod.root).union(new THREE.Box3().setFromObject(sph.root));
-	hero.expandByScalar(-25);
-	frameView('hero', true, false, hero);
+	frameView('hero', true, false, new THREE.Box3().setFromObject(hero).expandByScalar(18));
 	markScene(); queueBake();
 }
 
@@ -4220,6 +4217,8 @@ $('#btnAssign').addEventListener('click', () => { if (LIB.get(S.editMat)) assign
 $('#btnNewMat').addEventListener('click', () => { const before = undoMark(); const e = libAdd('New material', { color: '#b0b3b8', roughness: 0.4 }); S.editMat = e.id; pushUndo('New material', before); buildMatCol(); renameMat(e); });
 $('#btnCatalog').addEventListener('click', () => { catalogOpen = !catalogOpen; buildMatCol(); });
 $('#matSearch').addEventListener('input', e => { matFilter = e.target.value.trim().toLowerCase(); buildMatCol(); });
+// on narrow screens the materials lie over the panel, so touching the panel puts them away
+$('#app>aside').addEventListener('pointerdown', () => { if (S.matCol && innerWidth <= 1000 && !tour.isOpen) { S.matCol = false; save(); paintMatCol(); } });
 $('#btnMatCol').addEventListener('click', () => { S.matCol = !S.matCol; save(); paintMatCol(); });
 stage.addEventListener('pointerdown', () => { if (S.matCol && innerWidth <= 1000) { S.matCol = false; paintMatCol(); } }, true);
 function paintMatCol() { $('#app').classList.toggle('nomat', !S.matCol); $('#btnMatCol').setAttribute('aria-pressed', S.matCol); requestAnimationFrame(layout); }
