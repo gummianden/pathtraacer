@@ -106,13 +106,13 @@ MATS.forEach((name, i) => {
   b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), st = r.firstElementChild, t = r.getBoundingClientRect().top + scrollY - (innerHeight - st.offsetHeight) / 2; glideTo(t + (r.offsetHeight - st.offsetHeight) * i / 5); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
 });
 
-// ---- camera move: a looping video, fetched a little ahead and only running while it is on screen
-const turn = $('#turn'), tplay = $('#tplay'); let held = false;
-const showT = () => { tplay.textContent = turn.paused ? 'Play' : 'Pause'; };
-tplay.addEventListener('click', () => { held = !turn.paused; if (held) turn.pause(); else turn.play().catch(() => {}); });
-for (const k of ['play', 'pause']) turn.addEventListener(k, showT);
-const ahead = new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) return; ahead.disconnect(); turn.preload = 'auto'; }, { rootMargin: '1500px' }); ahead.observe(turn);
-new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) turn.pause(); else if (!held) turn.play().catch(showT); }, { threshold: .15 }).observe(turn);
+// ---- camera move: one video, and the scroll position decides where in it we are. It is packed so that any picture can be shown at once
+const turn = $('#turn'), grain = $('#grain'); let turnTo = 0, turnOn = false;
+const seekT = () => { if (!turnOn || turn.seeking) return; const t = turnTo * (turn.duration - .04); if (Math.abs(turn.currentTime - t) < .012) return; turn.currentTime = t; grain.style.backgroundPosition = `${Math.random() * 256 | 0}px ${Math.random() * 256 | 0}px`; };
+turn.addEventListener('seeked', seekT);
+{ const c = el('canvas', { width: 256, height: 256 }), x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); grain.style.backgroundImage = `url(${c.toDataURL()})`; }
+// fetched whole a little ahead, so no jump has to wait for the network
+const ahead = new IntersectionObserver(async es => { if (!es.at(-1).isIntersecting) return; ahead.disconnect(); const src = innerWidth < 700 ? 'img/film-small.mp4?v=2' : 'img/film.mp4?v=2'; try { turn.src = URL.createObjectURL(await (await fetch(src)).blob()); } catch { turn.src = src; } turn.addEventListener('loadeddata', () => { turnOn = true; seekT(); }, { once: true }); turn.load(); }, { rootMargin: '2500px' }); ahead.observe(turn);
 
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
@@ -130,6 +130,7 @@ if (dyn) {
     [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches && !still.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
     [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches && !still.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
     [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1; m.style.clipPath = `inset(0 0 ${(1 - f) * 100}%)`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
+    [() => { const r = turn.getBoundingClientRect(); return clamp((.95 - (r.top + r.height / 2) / innerHeight) / .9); }, v => { turnTo = v; seekT(); }],
     [() => through(setP), v => { if (!glide) return; film.scrollLeft = v * (film.scrollWidth - film.clientWidth); figs.forEach(f => { const r = f.getBoundingClientRect(); f.style.setProperty('--ox', ((r.left + r.width / 2) / innerWidth - .5) * 60 + '%'); }); }],
     [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); }],
   ].map(([read, draw]) => ({ read, draw, at: null }));

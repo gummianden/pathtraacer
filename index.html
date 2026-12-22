@@ -113,7 +113,7 @@ nav .btn{min-height:44px;padding:8px 18px;margin-left:8px;white-space:nowrap}
 #move{background:var(--dark);color:var(--pale)}
 #move .shot{position:relative;margin-top:40px;background:none}
 #move video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-#tplay{position:absolute;right:14px;bottom:14px;min-height:44px;padding:8px 18px}
+#grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.085;background-size:200px}
 .head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(28px,5vw,80px);align-items:end}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:16px}
 #move .btn{background:var(--pale);color:var(--dark)}#move .btn:hover{background:#fff}
@@ -265,8 +265,8 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 </div></div></section>
 
 <section id="move"><div class="pin"><div class="stage w">
-  <div class="shot"><video id="turn" src="img/film.mp4" poster="img/film.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Camera arc around the orange speaker on a dark set"></video><button class="btn" id="tplay" type="button">Pause</button></div>
-  <div class="head"><h2>Move the camera, <br>keep the shot</h2><p>Pick one of six ready-made moves or set your own keys on the timeline. Save the result as an MP4 or as separate frames.</p></div>
+  <div class="shot"><video id="turn" poster="img/film.webp?v=2" width="1920" height="1080" muted playsinline preload="none" aria-label="Camera arc around the orange speaker on a dark set"></video><i id="grain" aria-hidden="true"></i></div>
+  <div class="head"><h2>Move the camera, <br>keep the shot</h2><p>Pick one of six ready-made moves or set your own keys on the timeline. Save the result as an MP4 or as separate frames. Scroll to run this one.</p></div>
 </div></div></section>
 
 <section id="setups"><div class="pin"><div class="stage"><div class="w head"><div><h2>Eight light setups, ready to shoot</h2><p style="margin-top:18px">Each one places the lamps around your product and sizes them to fit. Move, recolour or remove any of them afterwards.</p></div>
@@ -346,6 +346,6 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 </main>
 <footer><div class="w"><div><b style="font-stretch:110%;font-size:1.1rem">Pathtråcer</b><p>Every picture on this page was path traced in the studio, denoised with Open Image Denoise and toned for the web. The speaker is a made-up product.</p><p>Built on three.js, three-gpu-pathtracer, Open Image Denoise, <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a>.</p></div>
 <div class="row"><a href="#download">Download</a><a href="guides/">Guides</a><a href="#help">Help</a><a href="studio/">Try it online</a><a href="da/" lang="da" hreflang="da">Dansk</a></div></div></footer>
-<script src="site.js?v=7adba91d"></script>
+<script src="site.js?v=cb4b39c9"></script>
 </body>
 </html>
