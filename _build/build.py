@@ -127,7 +127,7 @@ def page(k, l):
 
 def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='article'):
     nav = ('<a href="%sguides/">Guides</a><a href="%s#help">Help</a><a href="%sstudio/">Try it online</a><a href="%s#download">Download</a>' if lang == 'en' else '<a href="%sda/guides/">Guides</a><a href="%s#help">Hjælp (engelsk)</a><a href="%sstudio/">Prøv online</a><a href="%s#download">Hent</a>') % (up, up, up, up)
-    foot = 'Free and open source product rendering in your browser.' if lang == 'en' else 'Gratis 3D-rendering af produkter i din browser, med åben kildekode.'
+    foot = '<strong>All pictures and videos on this site are rendered with Pathtråcer,</strong> a free and open source product renderer in your browser. The speaker is a made-up product.' if lang == 'en' else '<strong>Alle billeder og videoer på sitet er renderet med Pathtråcer,</strong> et gratis program med åben kildekode til produktbilleder i browseren. Højttaleren er et opdigtet produkt.'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
