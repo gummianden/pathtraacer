@@ -66,12 +66,12 @@ fetch('img/scale.json').then(r => r.json()).then(async scale => {
   try {
     const imgs = await Promise.all(lamps.map(l => load(`img/hero-${l.id}.webp`)));
     // fills the box, never crops top or bottom on wide screens, keeps the speaker in view and adds the page colour to the left side. Opaque, because browsers disagree on see-through canvases
-    const draw = glView(mix, `uniform sampler2D t0,t1,t2,t3; uniform vec3 c0,c1,c2,c3; uniform float wide;
-      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(1.-s.x,(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s;
+    const draw = glView(mix, `uniform sampler2D t0,t1,t2,t3; uniform vec3 c0,c1,c2,c3; uniform float wide,edge,text;
+      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(max(1.-s.x,.933-edge*s.x),(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s; float e1=o.x+s.x,d1=e1-.94; if(wide>.5&&e1>1.&&q.x>.94){ q.x=.94+.06*(1.-pow(1.-min((q.x-.94)/d1,1.),d1/.06)); }
       vec3 e=texture2D(t0,q).rgb,f=texture2D(t1,q).rgb,g=texture2D(t2,q).rgb,h=texture2D(t3,q).rgb; vec3 x=e*e*c0+f*f*c1+g*g*c2+h*h*c3;
-      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y):smoothstep(0.,.16,1.-uv.y); vec3 bg=vec3(231.,154.,148.)/255.; gl_FragColor=vec4(wide>.5?min(bg*(1.-m)+y,1.):mix(bg,y,m),1.); }`, imgs);
+      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y)*mix(1.,smoothstep(text-.03,text+.11,uv.x),smoothstep(1.5,1.75,a)):smoothstep(0.,.16,1.-uv.y); vec3 bg=vec3(231.,154.,148.)/255.; gl_FragColor=vec4(wide>.5?min(bg*(1.-m)+y,1.):mix(bg,y,m),1.); }`, imgs);
     if (!draw) return fallback(mix, 'img/hero.jpg');
-    let raf = 0; drawMix = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const u = { wide: innerWidth > 900 ? 1 : 0 }; lamps.forEach((l, i) => { const g = l.v ** 2 * 2.6 * scale['hero-' + l.id]; u['c' + i] = lin(l.color).map(c => c * g); }); draw(u); }); };
+    let raf = 0; drawMix = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const u = { wide: innerWidth > 900 ? 1 : 0, edge: $('nav .w').getBoundingClientRect().right / mix.clientWidth, text: $('.pitch').getBoundingClientRect().right / mix.clientWidth }; lamps.forEach((l, i) => { const g = l.v ** 2 * 2.6 * scale['hero-' + l.id]; u['c' + i] = lin(l.color).map(c => c * g); }); draw(u); }); };
     const fit = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.min(2400, Math.round(mix.clientWidth * d)), h = Math.round(w * mix.clientHeight / mix.clientWidth); if (mix.width !== w || mix.height !== h) { mix.width = w; mix.height = h; } drawMix(); };
     const ro = new ResizeObserver(fit); ro.observe(mix); fit();
     // the lamps come up by themselves on every visit, as soon as the picture is on screen
