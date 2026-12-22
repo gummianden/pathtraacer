@@ -4342,7 +4342,7 @@ function openDlg(mode) {
 	hidePreview(); $('#rSave').disabled = true; $('#rGo').disabled = false; $('#rGo').textContent = 'Start render';
 	setDlgMode(mode); linNote();
 	dlg.classList.add('on');
-	if (mode !== 'anim') 	$('#rGo').focus();
+	$('#rGo').focus();
 }
 $('#btnRender').addEventListener('click', openDlg);
 dlg.addEventListener('keydown', e => {
