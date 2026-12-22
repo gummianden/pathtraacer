@@ -25,10 +25,10 @@ const fallback = (canvas, src) => load(src).then(i => { canvas.width = i.width; 
 // ---- hero: four lamps
 const LAMPS = [['key', 'Softbox', .36, '#ffffff'], ['rim', 'Strip light', .5, '#ffffff'], ['window', 'Window', .56, '#ffe2bd'], ['env', 'Room light', .42, '#ffffff']];
 const lamps = LAMPS.map(([id, name, v, color]) => ({ id, name, v, color, home: v }));
-const host = $('#lamps'); let drawMix = () => {}, seqId = 0;
+const host = $('#lamps'); host.append(el('p', { className: 'tip', textContent: 'Drag to dim a light. Click a circle to change its colour.' })); let drawMix = () => {}, seqId = 0;
 for (const l of lamps) {
   const c = el('input', { type: 'color', value: l.color, id: 'c-' + l.id }), r = el('input', { type: 'range', min: 0, max: 100, value: l.v * 100, id: 'l-' + l.id });
-  c.title = l.name + ' colour'; c.setAttribute('aria-label', l.name + ' colour');
+  c.title = 'Change the colour of the ' + l.name.toLowerCase(); c.setAttribute('aria-label', l.name + ' colour');
   l.show = () => { r.value = l.v * 100; fill(r); };
   r.addEventListener('input', () => { stopSeq(); l.v = r.value / 100; fill(r); drawMix(); }); c.addEventListener('input', () => { l.color = c.value; drawMix(); });
   fill(r); const d = el('div', { className: 'lamp' }, c, el('label', { htmlFor: r.id, textContent: l.name }), r); host.append(d);
@@ -83,7 +83,7 @@ setCut(50);
 
 // ---- materials
 const MATS = ['Orange plastic', 'Satin metal', 'Polished brass', 'Tinted glass', 'Soft grey', 'Blue lacquer'];
-const wide = matchMedia('(min-width:901px) and (min-height:620px)'), matPin = () => dyn && wide.matches;
+const wide = matchMedia('(min-width:901px) and (min-height:600px)'), matPin = () => dyn && wide.matches;
 MATS.forEach((name, i) => {
   const im = el('img', { src: `img/m${i}.webp`, alt: `Ribbed speaker in ${name.toLowerCase()}`, width: 800, height: 800, className: i === 3 ? 'on' : '' }); if (i !== 3) im.setAttribute('aria-hidden', 'true'); $('#matbig').append(im);
   const b = el('button', { type: 'button' }, el('img', { src: `img/m${i}s.webp`, alt: '', width: 240, height: 240 }), name); b.setAttribute('aria-pressed', i === 3);
@@ -104,8 +104,8 @@ const tio = new IntersectionObserver(async es => { seen = es.at(-1).isIntersecti
 
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
-const film = $('#film'); let glide = false; SETUPS.forEach(([n, t], i) => film.append(el('figure', {}, el('img', { src: `img/s${i}.webp`, alt: `The speaker in the ${n} setup`, width: 640, height: 480, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: n }), t))));
-const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16) * .65, behavior: still.matches ? 'auto' : 'smooth' }) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
+const film = $('#film'); let glide = false, pace = 1; SETUPS.forEach(([n, t], i) => film.append(el('figure', {}, el('img', { src: `img/s${i}.webp`, alt: `The speaker in the ${n} setup`, width: 640, height: 480, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: n }), t))));
+const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16) * pace, behavior: still.matches ? 'auto' : 'smooth' }) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
 
 // ---- scroll: one loop eases every scroll-driven part towards where the page is
 if (dyn) {
@@ -117,18 +117,16 @@ if (dyn) {
   const parts = [
     [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches && !still.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
     [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches && !still.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
-    [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = m.style.transform = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1, out = soft((x - k - .22) / .56); m.style.clipPath = `inset(${(1 - f) * 100}% 0 0)`; m.style.transform = still.matches ? '' : `translateY(${-out * 9}%) scale(${1 + (1 - f) * .12 + out * .1})`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
+    [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1; m.style.clipPath = `inset(0 0 ${(1 - f) * 100}%)`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
     [() => through(moveP), v => setT(v * (N - 1))],
     [() => clamp(1 - moveP.getBoundingClientRect().top / innerHeight), v => { $('#move .shot').style.setProperty('--fs', still.matches ? 1 : .72 + .28 * soft(v)); }],
     [() => through(setP), v => { if (!glide) return; film.scrollLeft = v * (film.scrollWidth - film.clientWidth); figs.forEach(f => { const r = f.getBoundingClientRect(); f.style.setProperty('--ox', ((r.left + r.width / 2) / innerWidth - .5) * 60 + '%'); }); }],
-    [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); wrap.style.setProperty('--gy', (v - .5) * 7 + '%'); }],
+    [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); }],
   ].map(([read, draw]) => ({ read, draw, at: null }));
   let raf = 0; const tick = () => { raf = 0; let busy = false; for (const p of parts) { const to = p.read(); if (p.at === null) p.at = to; else { const d = to - p.at; if (!d) continue; p.at = still.matches || Math.abs(d) < .0004 ? to : p.at + d * .16; busy ||= p.at !== to; } p.draw(p.at); } if (busy) raf = requestAnimationFrame(tick); };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const fit = () => { glide = wide.matches; setP.style.height = glide ? (film.scrollWidth - film.clientWidth) * .65 + innerHeight + 'px' : ''; parts.forEach(p => { p.at = null; }); kick(); };
+  const fit = () => { glide = wide.matches; pace = Math.min(.6, innerHeight * .9 / Math.max(1, film.scrollWidth - film.clientWidth)); setP.style.height = glide ? (film.scrollWidth - film.clientWidth) * pace + innerHeight + 'px' : ''; parts.forEach(p => { p.at = null; }); kick(); };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', fit); document.fonts?.ready.then(fit); fit();
-  const name = () => document.querySelectorAll('[data-motion]').forEach(b => { b.textContent = still.matches ? 'Turn on motion' : 'Turn off motion'; }); name();
-  document.querySelectorAll('[data-motion]').forEach(b => b.addEventListener('click', () => { const off = root.classList.toggle('calm'); try { localStorage.motion = off ? 'off' : 'on'; } catch (e) {} name(); fit(); }));
 }
 
 // ---- shortcuts

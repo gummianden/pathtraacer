@@ -16,11 +16,11 @@
 <meta property="og:image:alt" content="Ribbed orange speaker under studio light">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>{const c=document.documentElement.classList;let m;try{m=localStorage.motion}catch(e){}c.add('dyn');c.toggle('calm',m?m==='off':matchMedia('(prefers-reduced-motion: reduce)').matches)}</script>
+<script>{const c=document.documentElement.classList;c.add('dyn');c.toggle('calm',matchMedia('(prefers-reduced-motion: reduce)').matches)}</script>
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2")}
-:root{color-scheme:light;--pink:#e79a94;--wine:#3d0d15;--wine2:#6b2029;--blush:#fff;--line:#e6c9c5;--orange:#f07a2c;--dark:#1b1213;--pale:#f6dcd8}
+:root{color-scheme:light;--w:clamp(1240px,60vw,1600px);--pink:#e79a94;--wine:#3d0d15;--wine2:#6b2029;--blush:#fff;--line:#e6c9c5;--orange:#f07a2c;--dark:#1b1213;--pale:#f6dcd8}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--blush);color:var(--wine);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -33,7 +33,7 @@ h3{font-size:1.14rem;font-weight:650;line-height:1.3;margin:0 0 6px}
 p{margin:0;max-width:64ch;text-wrap:pretty}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 img,canvas{display:block;max-width:100%;height:auto}
-.w{width:min(1240px,100% - 40px);margin-inline:auto}
+.w{width:min(var(--w),100% - 40px);margin-inline:auto}
 .lead{font-size:clamp(1.06rem,1rem + .35vw,1.25rem);line-height:1.5}
 section{padding-block:clamp(64px,9vw,128px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border:1.5px solid transparent;border-radius:999px;background:var(--wine);color:#fff;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
@@ -65,9 +65,11 @@ nav .btn{min-height:44px;padding:8px 18px;margin-left:8px}
 .lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;align-items:center;width:min(500px,42%);padding:16px 20px;border-radius:18px;background:var(--blush)}
 .lamps .play{grid-column:1/-1;margin-top:6px}
 .lamp label{display:flex;justify-content:space-between;font-weight:600;font-size:.94rem}
-.lamp{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:center}
-.lamp input[type=color]{grid-row:1/3;width:32px;height:44px;padding:6px 0;border:0;background:none;cursor:pointer}
-.lamp input[type=color]::-webkit-color-swatch-wrapper{padding:0}.lamp input[type=color]::-webkit-color-swatch{border:1.5px solid var(--wine);border-radius:50%}.lamp input[type=color]::-moz-color-swatch{border:1.5px solid var(--wine);border-radius:50%}
+.lamp{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center}
+.lamp input[type=color]{grid-row:1/3;width:40px;height:40px;padding:4px;border:0;border-radius:50%;background:conic-gradient(#f33,#fb0,#5c3,#0bc,#46f,#c3d,#f33);cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.lamp input[type=color]:hover{transform:scale(1.12)}
+.lamp input[type=color]::-webkit-color-swatch-wrapper{padding:0}.lamp input[type=color]::-webkit-color-swatch{border:2px solid #fff;border-radius:50%}.lamp input[type=color]::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
+.lamps .tip{grid-column:1/-1;margin:0 0 6px;font-size:.94rem;line-height:1.35}
 .lamp input[type=range]{height:34px}
 .play{min-width:132px;min-height:44px;padding:8px 16px}
 .under{background:var(--blush)}
@@ -108,7 +110,7 @@ nav .btn{min-height:44px;padding:8px 18px;margin-left:8px}
 .bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:16px}
 #move .btn{background:var(--pale);color:var(--dark)}#move .btn:hover{background:#fff}
 /* setups */
-.film{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:40px;padding:4px max(20px,(100% - 1240px)/2) 18px;scroll-padding-inline:max(20px,(100% - 1240px)/2);scrollbar-color:var(--wine2) transparent}
+.film{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:40px;padding:4px max(20px,(100% - var(--w))/2) 18px;scroll-padding-inline:max(20px,(100% - var(--w))/2);scrollbar-color:var(--wine2) transparent}
 .film figure{flex:0 0 min(420px,80vw);margin:0;scroll-snap-align:start}
 .film img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#0001}
 .film figcaption{margin-top:12px}.film figcaption b{display:block;font-weight:650}
@@ -168,46 +170,45 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 }
 /* scroll-driven: the script sets .dyn, and .calm when the visitor prefers less motion: then only the content follows the scroll */
 .pin{position:relative}
-.dyn #mix{will-change:transform;transform-origin:72% 60%}
-.dyn #grade{overflow:clip}
-.dyn #gwrap{width:min(100%,108svh);margin-inline:auto;clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
-.dyn #gr{transform:translateY(var(--gy,0)) scale(1.08)}
-.calm #gr{transform:none}
-.dyn #cmp{will-change:transform}
+.dyn #mix{transform-origin:72% 60%}
+.dyn #gwrap{clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
+.dyn #gwrap,.dyn .grade{width:min(100%,104svh);margin-inline:auto}
 .still,html:not(.dyn) .scrolls{display:none}html:not(.dyn) .still{display:grid}
+/* the film: text above on upright screens, beside it on wide ones, always whole and inside the window */
 .dyn #move{padding:0}
-.dyn #move .pin{height:320svh}
+.dyn #move .pin{height:230svh}
 .dyn #move .stage{position:sticky;top:0;height:100svh;overflow:clip;display:grid;align-content:center;gap:28px}
-.dyn #move .shot{margin:0;cursor:auto;transform:scale(var(--fs,1));transform-origin:50% 50%}
-.dyn #move .head{display:block;padding:0}
-.dyn #move .head h2{max-width:6em}
-.dyn #move .head p{max-width:19em;margin-top:18px}
-@media(min-width:901px){
- .dyn #move .stage{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);padding:0 max(20px,3vw) 0 max(20px,(100vw - 1240px)/2)}
- .dyn #move .shot{order:2;width:min(60vw,133svh)}
+.dyn #move .shot{order:2;width:min(100%,56svh);margin:0 auto;cursor:auto;transform:scale(var(--fs,1))}
+.dyn #move .shot canvas{aspect-ratio:1;height:auto}
+.dyn #move .head{display:block}
+.dyn #move .head p{margin-top:18px}
+@media(min-width:901px),(min-width:600px) and (orientation:landscape){
+ .dyn #move .stage{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(24px,5vw,96px)}
+ .dyn #move .shot{width:min(50vw,86svh,var(--w)*.64)}
+ .dyn #move .shot canvas{aspect-ratio:16/9}
  .dyn #move .head{width:auto;margin:0}
+ .dyn #move .head h2{font-size:clamp(1.5rem,1.1rem + 1.5vw,2.75rem);text-wrap:wrap}
+ .dyn #move .head p{max-width:24em}
 }
-@media(min-width:901px) and (min-height:620px){
- .dyn #materials,.dyn #setups{padding:0!important}
- .dyn #materials .pin{height:380svh}
+/* phones on their side keep two columns, so nothing is taller than it has to be */
+@media(min-width:600px) and (max-width:900px) and (orientation:landscape){
+ .intro,.duo,.duo.flip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html .duo.flip .shot{order:0!important}
+ .mats button{font-size:.8rem}
+ .dyn #move .head p{font-size:.95rem;line-height:1.4;margin-top:10px}
+}
+@media(min-width:901px) and (min-height:600px){
+ .dyn #materials,.dyn #setups{padding:0}
+ .dyn #materials .pin{height:260svh}
  .dyn #materials .stage,.dyn #setups .stage{position:sticky;top:0;height:100svh;overflow:clip}
- .dyn #materials .stage{display:grid;grid-template-columns:minmax(0,1fr) min(50vw,76svh);gap:clamp(28px,5vw,80px);align-items:center;align-content:center}
- .dyn #matbig img{opacity:1;transition:none;object-fit:cover}
+ .dyn #materials .stage{display:grid;grid-template-columns:minmax(0,1fr) min(46vw,66svh,760px);gap:clamp(28px,5vw,96px);align-items:center;align-content:center}
+ .dyn #matbig img{opacity:1;transition:none}
+ .dyn .mats{max-width:max(400px,66svh)}
  .dyn #setups .stage{display:flex;flex-direction:column;justify-content:center;gap:34px}
  .dyn #setups .film{scroll-snap-type:none;scrollbar-width:none;margin:0;padding-block:0}
- .dyn #setups .film figure{flex-basis:min(46vw,70svh)}
+ .dyn #setups .film figure{flex-basis:min(38vw,64svh)}
  .dyn #setups .film figure img{object-position:calc(50% + var(--ox,0%)) 50%}
 }
-@media(max-width:900px){
- .dyn #move .pin{height:260svh}
- .dyn #move .head{order:-1}
- .dyn #move .head h2,.dyn #move .head p{max-width:none}
- .dyn #move .shot{margin-inline:20px}
- .dyn #move .shot canvas{aspect-ratio:1/1;height:auto;object-fit:cover}
-}
-.mo{min-height:44px;padding:0 13px;border:0;background:none;color:inherit;font:inherit;font-weight:550;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-html:not(.calm) nav .mo{display:none}
-footer .mo{padding:0;font-weight:inherit}
 #download .btn.gh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px currentColor;margin-left:8px}
 @media(max-width:480px){#download .btn.gh{margin:10px 0 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -218,7 +219,7 @@ footer .mo{padding:0;font-weight:inherit}
   <nav aria-label="Main"><div class="w">
     <a class="brand" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><defs><radialGradient id="g" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9ddd9"/><stop offset="1" stop-color="#8d6c67"/></radialGradient></defs><rect width="34" height="34" rx="9" fill="#f07a2c"/><ellipse cx="18" cy="26" rx="10" ry="2.6" fill="#3d0d15" opacity=".45"/><circle cx="17" cy="16.5" r="9" fill="url(#g)"/></svg>Product studio</a>
     <a href="#noise">Demos</a><a href="#files">Formats</a><a href="#help">Help</a>
-    <button class="mo" data-motion type="button">Turn on motion</button><a class="btn" href="#download">Download</a>
+    <a class="btn" href="#download">Download</a>
   </div></nav>
   <canvas id="mix" width="1600" height="900" role="img" aria-label="Rendered picture of an orange ribbed speaker with a metal dial on a coral pink set. Its brightness follows the lamp sliders."></canvas>
   <div class="w hero">
@@ -252,10 +253,10 @@ footer .mo{padding:0;font-weight:inherit}
   <div class="shot" id="matbig"></div>
 </div></div></section>
 
-<section id="move"><div class="pin"><div class="stage">
+<section id="move"><div class="pin"><div class="stage w">
   <div class="shot"><canvas id="turn" width="1280" height="720" role="img" aria-label="Camera arc around the orange speaker on a dark set"></canvas></div>
-  <div class="w head"><h2>Move the camera, keep the shot</h2><p>Pick one of six ready-made moves or set your own keys on the timeline. Save the result as an MP4 or as separate frames.<span class="scrolls"> Scroll to run this one.</span></p></div>
-  <div class="w bar still"><button class="btn play" id="tplay" type="button">Play</button><input type="range" id="tpos" min="0" max="95" step="0.01" value="60" aria-label="Position in the camera move"></div>
+  <div class="head"><h2>Move the camera, <br>keep the shot</h2><p>Pick one of six ready-made moves or set your own keys on the timeline. Save the result as an MP4 or as separate frames.<span class="scrolls"> Scroll to run this one.</span></p></div>
+  <div class="bar still"><button class="btn play" id="tplay" type="button">Play</button><input type="range" id="tpos" min="0" max="95" step="0.01" value="60" aria-label="Position in the camera move"></div>
 </div></div></section>
 
 <section id="setups" style="padding-bottom:clamp(40px,6vw,80px)"><div class="pin"><div class="stage"><div class="w head"><div><h2>Eight light setups, ready to shoot</h2><p style="margin-top:18px">Each one places the lamps around your product and sizes them to fit. Move, recolour or remove any of them afterwards.</p></div>
@@ -325,7 +326,7 @@ footer .mo{padding:0;font-weight:inherit}
 </div></section>
 </main>
 <footer><div class="w"><div><b style="font-stretch:110%;font-size:1.1rem">Product studio</b><p>Every picture on this page was path traced in the studio, denoised with Open Image Denoise and toned for the web. The speaker is a made-up product.</p><p>Built on three.js, three-gpu-pathtracer, Open Image Denoise, <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a>.</p></div>
-<div class="row"><a href="#download">Download</a><a href="#help">Help</a><a href="studio/">Try it online</a><button class="mo" data-motion type="button">Motion</button></div></div></footer>
-<script src="site.js"></script>
+<div class="row"><a href="#download">Download</a><a href="#help">Help</a><a href="studio/">Try it online</a></div></div></footer>
+<script src="site.js?v=f23c9303"></script>
 </body>
 </html>
