@@ -12,7 +12,7 @@ def guides(fig, cta):
      ('Set lige ovenfra', 's7', 'Et stort, rundt lys lige ovenfra, mens kameraet kigger ned.', 'Små ting samlet på en flade, værktøj, smykker og udpakningsbilleder.', 'Højttaler set lige ovenfra under et stort lys', 'Top-down flat lay')]
     setups = '<div class="two">' + ''.join(f'<div><img src="../../../img/{i}.webp" width="1200" height="900" loading="lazy" alt="{a}" style="display:block;border-radius:16px"><h3>{k+1}. {n}</h3><p><strong>Lamper:</strong> {l}</p><p><strong>Brug den til:</strong> {u}</p><p>Hedder <em>{e}</em> i programmet.</p></div>' for k, (n, i, l, u, a, e) in enumerate(S)) + '</div>'
     return {
-    'render-stl-3mf-product-photos': dict(slug='lav-stl-3mf-til-produktbillede', title='Lav en STL- eller 3MF-fil til et produktbillede, gratis', h1='Lav din STL- eller 3MF-fil til et produktbillede',
+    'render-stl-3mf-product-photos': dict(slug='lav-stl-3mf-til-produktbillede', title='Fra STL- eller 3MF-fil til produktbillede, gratis', h1='Fra STL- eller 3MF-fil til produktbillede',
      desc='Lav realistiske billeder af et 3D-print, før du printer det. Åbn en STL eller 3MF i browseren, vælg materiale og lys, og gem billedet. Gratis og uden upload.', alt='Riflet højttaler i orange plast',
      lead='Du kan lave et realistisk billede af et 3D-printet produkt direkte ud fra STL- eller 3MF-filen, uden at printe det først. Pathtråcer åbner begge formater i browseren, lægger plast med synlige printlag på og renderer billedet på dit eget grafikkort. Det er gratis, og filen bliver aldrig uploadet.',
      body=f('m0.webp', 1200, 1200, 'Riflet højttaler i orange plast på beige baggrund', 'Renderet i Pathtråcer. Højttaleren er et opdigtet produkt.', lazy=False) + '''
@@ -31,12 +31,12 @@ def guides(fig, cta):
 <h2>STL eller 3MF: hvad skal du eksportere?</h2>
 <p>Vælg 3MF, hvis du kan. Formatet gemmer måleenheden, så størrelsen passer, og det kan indeholde flere separate dele. En STL-fil består kun af trekanter, uden måleenhed, farver eller dele.</p>
 <div class="tab"><table><thead><tr><th>&nbsp;</th><th>STL</th><th>3MF</th></tr></thead><tbody>
-<tr><th>Form</th><td>Trekanter</td><td>Trekanter</td></tr><tr><th>Måleenhed</th><td>Gemmes ikke</td><td>Gemmes</td></tr><tr><th>Separate dele</th><td>Gemmes ikke</td><td>Ja</td></tr><tr><th>Bløde overflader</th><td>Gemmes ikke</td><td>Gemmes ikke</td></tr></tbody></table></div>
+<tr><th>Form</th><td>Trekanter</td><td>Trekanter</td></tr><tr><th>Måleenhed</th><td>Gemmes ikke</td><td>Gemmes</td></tr><tr><th>Separate dele</th><td>Gemmes ikke</td><td>Ja</td></tr><tr><th>Udglatning af flader</th><td>Gemmes ikke</td><td>Gemmes ikke</td></tr></tbody></table></div>
 <h2>Hvorfor runde flader kan se kantede ud</h2>
 <p>Ingen af formaterne fortæller, hvilke kanter der skal se bløde ud. Pathtråcer regner det ud ved import og retter skyggerne, så en rund flade ser rund ud. Ser du stadig flade felter, var eksporten for grov. Eksportér igen fra CAD med finere opløsning.</p>
 <h2>Få det til at ligne et rigtigt print</h2>
 <ul><li><strong>Behold printlagene.</strong> De er det, folk genkender som 3D-print. Skalér dem, så de passer til din laghøjde.</li><li><strong>Brug en stor, blød lampe.</strong> Små lamper fremhæver hver eneste linje.</li><li><strong>Sæt et smalt lys bagved.</strong> Det løfter et mørkt print fri af en mørk baggrund.</li><li><strong>Tilføj lidt slid.</strong> Et par fingeraftryk eller fine ridser gør plasten mere troværdig.</li></ul>
-<p>Skriv i annoncen, at billedet er en rendering, hvis køberen kan tro, det er et foto af den færdige vare. Nogle markedspladser har deres egne regler for det.</p>'''),
+<p>Skriv i annoncen, at billedet er en rendering, hvis køberen kan tro, det er et foto af den færdige vare. Tjek markedspladsens regler først: <a href="https://www.etsy.com/legal/sellers/">Etsy</a> vil for eksempel have fotos af selve varen, ikke renderinger.</p>'''),
     'free-keyshot-alternative': dict(slug='gratis-alternativ-til-keyshot', title='Gratis alternativ til KeyShot med åben kildekode', h1='Et gratis alternativ til KeyShot',
      desc='Se, hvordan Pathtråcer, et gratis program til produktbilleder i browseren, klarer sig mod KeyShot og Blender: pris, filformater, rendering og hvornår du skal vælge hvad.', alt='Højttaler med rene lyskanter på grå baggrund',
      lead='Pathtråcer er et gratis program med åben kildekode, der laver produktbilleder i browseren. Det dækker det vigtigste, folk bruger KeyShot til: åbne en model, trække materialer på, sætte lys og rendere et realistisk billede. Det åbner ikke CAD-filer direkte, så KeyShot er stadig bedst til store CAD-modeller.',
@@ -60,7 +60,7 @@ def guides(fig, cta):
 <h2>Det kan Pathtråcer ikke</h2>
 <ul><li>Det åbner ikke STEP-, SolidWorks-, Fusion- eller FBX-filer. Eksportér til 3MF, STL eller GLB først.</li><li>Det er ikke et modelleringsprogram. Du kan placere, skalere og give modeller materialer, men ikke designe dem.</li><li>Det bruger ét grafikkort, nemlig det, din browser kører på.</li><li>Det er et ungt projekt. Fandt du en fejl, så skriv den på <a href="https://github.com/gummianden/pathtraacer/issues">GitHub</a>.</li></ul>
 <p>Pathtråcer har ingen forbindelse til KeyShot eller Blender. Navnene tilhører deres ejere.</p>
-<h2>Det er det godt til</h2>
+<h2>Det er Pathtråcer god til</h2>
 <ul><li>81 materialer at starte med, blandt andet plast, metal, glas, sten, træ, stof og maling.</li><li><a href="../lysopsaetninger-til-produktfoto/">Otte lysopsætninger</a>, der selv tilpasser sig produktets størrelse.</li><li>Lag af tekstur, fingeraftryk og ridser, som du kan skalere hver for sig.</li><li>32-bit lys hele vejen, som kan gemmes i OpenEXR eller TIFF.</li><li>Ti separate lag til efterbehandling, blandt andet farver, retninger, dybde og masker.</li></ul>'''),
     'product-lighting-setups': dict(slug='lysopsaetninger-til-produktfoto', title='8 lysopsætninger til produktfoto, med eksempler', h1='Otte lysopsætninger til produktfoto på det samme produkt',
      desc='Se otte lysopsætninger til produktfoto på det samme produkt: softbox, lyst, mørkt, kantlys, vindueslys, farvet lys og set ovenfra. Med lampernes placering og brug.', alt='Højttaler belyst af en stor softbox',
@@ -82,7 +82,7 @@ def guides(fig, cta):
      lead='Path tracing laver et billede ved at følge lysstråler, mens de rammer ting i en scene og kastes videre, mange gange for hver pixel, og tage gennemsnittet. Bløde skygger, spejlinger, glas og farver, der smitter af, kommer alt sammen af den ene idé. Et moderne grafikkort kan gøre det i en almindelig hjemmeside.',
      body=f('set.jpg', 1280, 800, 'Opstilling med højttaler, plante, æble, træskål og vase', 'Lavet i Pathtråcer med en lampe gennem et bladmønster og et blødt lys.', lazy=False) + '''
 <h2>Det sker der for hver pixel</h2>
-<ol><li>En stråle forlader kameraet gennem pixlen og rammer en overflade.</li><li>Materialet bestemmer, hvor strålen fortsætter: Et spejl sender den én vej, mat maling sender den i en tilfældig retning, og glas lader den gå igennem.</li><li>Ved hvert sted undersøger programmet også, hvor meget lys der kommer fra lamperne.</li><li>Efter flere knæk bliver lyset undervejs til én prøve.</li><li>Pixlen er gennemsnittet af alle sine prøver.</li></ol>
+<ol><li>En stråle forlader kameraet gennem pixlen og rammer en overflade.</li><li>Materialet bestemmer, hvor strålen fortsætter: Et spejl sender den én vej, mat maling sender den i en tilfældig retning, og glas lader den gå igennem.</li><li>Ved hvert sted undersøger programmet også, hvor meget lys der kommer fra lamperne.</li><li>Efter flere refleksioner bliver lyset undervejs til én prøve.</li><li>Pixlen er gennemsnittet af alle sine prøver.</li></ol>
 <h2>Path tracing og ray tracing</h2>
 <p>Ray tracing er den generelle teknik med at følge stråler. Path tracing er en bestemt måde at bruge den på, hvor hver stråle fortsætter i tilfældige retninger for at fange alt lyset i scenen. Spil bruger ofte kun ray tracing til spejlinger eller skygger og anslår resten.</p>
 <h2>Hvorfor billedet er kornet i starten</h2>
@@ -93,5 +93,5 @@ def guides(fig, cta):
 <h2>Sådan kan en hjemmeside gøre det</h2>
 <ul><li><strong>WebGL 2</strong> kører beregningen på grafikkortet gennem biblioteket three-gpu-pathtracer, som har åben kildekode.</li><li><strong>En BVH</strong> sorterer trekanterne i kasser, så hver stråle kun skal undersøge nogle få af dem i stedet for millioner.</li><li><strong>WebGPU</strong> kører denoiseren.</li></ul>
 <p>Intet bliver sendt til en server. Filerne bliver på din computer, og en hentet kopi virker uden internet.</p>
-<h2>Det bestemmer farten</h2>
-<ul><li>Grafikkortet betyder mest. Et separat kort er langt hurtigere end et indbygget.</li><li>Dobbelt bredde og højde giver fire gange så meget arbejde.</li><li>Glas kræver flere knæk end plast.</li></ul>''')}
+<h2>Det afgør hastigheden</h2>
+<ul><li>Grafikkortet betyder mest. Et separat kort er langt hurtigere end et indbygget.</li><li>Dobbelt bredde og højde giver fire gange så meget arbejde.</li><li>Glas kræver flere refleksioner end plast.</li></ul>''')}

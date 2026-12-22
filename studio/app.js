@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+import { unzipSync } from 'three/addons/libs/fflate.module.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -992,6 +993,10 @@ async function parseModel(files, recId) {
 			zUp = true;
 		} else {
 			obj = new ThreeMFLoader().parse(main.bytes);
+			// the loader reads the file's unit but does not apply it
+			const parts = unzipSync(new Uint8Array(main.bytes), { filter: f => /\.model$/i.test(f.name) }), root3 = Object.keys(parts).find(n => /3dmodel\.model$/i.test(n)) || Object.keys(parts)[0];
+			const u = root3 && new TextDecoder().decode(parts[root3].subarray(0, 4096)).match(/<model\b[^>]*?\bunit\s*=\s*["'](\w+)["']/i)?.[1].toLowerCase();
+			unit = { micron: 0.001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[u] || 1; if (unit !== 1) note = `3MF is in ${u}s, scaled to millimetres`;
 			zUp = true;
 		}
 	} finally {
