@@ -1,5 +1,5 @@
 {
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = s => document.querySelector(s), root = document.documentElement, still = { get matches() { return root.classList.contains('calm'); } };
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const fill = i => i.style.setProperty('--v', (i.value - i.min) / (i.max - i.min) * 100 + '%');
 const dyn = document.documentElement.classList.contains('dyn');
@@ -50,11 +50,11 @@ fetch('img/scale.json').then(r => r.json()).then(async scale => {
   const mix = $('#mix');
   try {
     const imgs = await Promise.all(lamps.map(l => load(`img/hero-${l.id}.webp`)));
-    // covers the box, keeps the speaker in view and lets the left side melt into the page colour
+    // fills the box, never crops top or bottom on wide screens, keeps the speaker in view and lets the left side melt into the page colour
     const draw = glView(mix, `uniform sampler2D t0,t1,t2,t3; uniform vec3 c0,c1,c2,c3; uniform float wide;
-      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?vec2(1.,ia/a):vec2(a/ia,1.); vec2 o=wide>.5?vec2(1.-s.x,(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s;
+      void main(){ vec2 uv=gl_FragCoord.xy/res; float a=res.x/res.y, ia=16./9.; vec2 s=a>ia?(wide>.5?vec2(a/ia,1.):vec2(1.,ia/a)):vec2(a/ia,1.); vec2 o=wide>.5?vec2(1.-s.x,(1.-s.y)*.5):vec2(clamp(.735-s.x*.5,0.,1.-s.x),(1.-s.y)*.4); vec2 q=o+uv*s;
       vec3 e=texture2D(t0,q).rgb,f=texture2D(t1,q).rgb,g=texture2D(t2,q).rgb,h=texture2D(t3,q).rgb; vec3 x=e*e*c0+f*f*c1+g*g*c2+h*h*c3;
-      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,uv.x)*smoothstep(.01,.2,1.-uv.y):smoothstep(0.,.16,1.-uv.y); gl_FragColor=vec4(y,m); }`, imgs);
+      vec3 y=srgb(tone(x))+(hash(gl_FragCoord.xy)-.5)/255.; float m=wide>.5?smoothstep(.2,.56,a>ia?q.x:uv.x)*smoothstep(.01,.2,1.-uv.y):smoothstep(0.,.16,1.-uv.y); gl_FragColor=vec4(y,m); }`, imgs);
     if (!draw) return fallback(mix, 'img/hero.jpg');
     let raf = 0; drawMix = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const u = { wide: innerWidth > 900 ? 1 : 0 }; lamps.forEach((l, i) => { const g = l.v ** 2 * 2.6 * scale['hero-' + l.id]; u['c' + i] = lin(l.color).map(c => c * g); }); draw(u); }); };
     const fit = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.min(2400, Math.round(mix.clientWidth * d)), h = Math.round(w * mix.clientHeight / mix.clientWidth); if (mix.width !== w || mix.height !== h) { mix.width = w; mix.height = h; } drawMix(); };
@@ -105,7 +105,7 @@ const tio = new IntersectionObserver(async es => { seen = es.at(-1).isIntersecti
 // ---- setups
 const SETUPS = [['Classic softbox', 'A safe start for any product'], ['High key white', 'Bright and nearly shadowless, for web shops'], ['Low key black', 'Dark set, light along the edges'], ['Edge highlights', 'Crisp lines on glossy shapes'], ['Window light', 'Warm afternoon sun through a window'], ['Leafy sunset', 'Low sun breaking through leaves'], ['Colour gels', 'Teal and orange from the sides'], ['Top-down flat lay', 'Straight from above']];
 const film = $('#film'); let glide = false; SETUPS.forEach(([n, t], i) => film.append(el('figure', {}, el('img', { src: `img/s${i}.webp`, alt: `The speaker in the ${n} setup`, width: 640, height: 480, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: n }), t))));
-const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16), behavior: 'smooth' }) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
+const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16) * .65, behavior: still.matches ? 'auto' : 'smooth' }) : film.scrollBy({ left: d * (film.firstChild.offsetWidth + 16) * 2, behavior: still.matches ? 'auto' : 'smooth' }); $('#prev').addEventListener('click', () => slide(-1)); $('#next').addEventListener('click', () => slide(1)); film.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); slide(d / 2); } });
 
 // ---- scroll: one loop eases every scroll-driven part towards where the page is
 if (dyn) {
@@ -115,17 +115,20 @@ if (dyn) {
   const matP = $('#materials .pin'), moveP = $('#move .pin'), setP = $('#setups .pin'), wrap = $('#gwrap'), mix = $('#mix'), imgs = [...$('#matbig').children], mbtn = [...$('#mats').children], figs = [...film.children];
   let touched = false; cmp.addEventListener('pointerdown', () => { touched = true; }); cut.addEventListener('input', () => { touched = true; });
   const parts = [
-    [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
-    [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
-    [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = m.style.transform = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1, out = soft((x - k - .22) / .56); m.style.clipPath = `inset(${(1 - f) * 100}% 0 0)`; m.style.transform = `translateY(${-out * 9}%) scale(${1.06 + (1 - f) * .1})`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
+    [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches && !still.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
+    [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches && !still.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
+    [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = m.style.transform = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1, out = soft((x - k - .22) / .56); m.style.clipPath = `inset(${(1 - f) * 100}% 0 0)`; m.style.transform = still.matches ? '' : `translateY(${-out * 9}%) scale(${1 + (1 - f) * .12 + out * .1})`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
     [() => through(moveP), v => setT(v * (N - 1))],
+    [() => clamp(1 - moveP.getBoundingClientRect().top / innerHeight), v => { $('#move .shot').style.setProperty('--fs', still.matches ? 1 : .72 + .28 * soft(v)); }],
     [() => through(setP), v => { if (!glide) return; film.scrollLeft = v * (film.scrollWidth - film.clientWidth); figs.forEach(f => { const r = f.getBoundingClientRect(); f.style.setProperty('--ox', ((r.left + r.width / 2) / innerWidth - .5) * 60 + '%'); }); }],
-    [() => pass(wrap), v => { const o = 1 - soft(v / .42); wrap.style.setProperty('--gi', o * Math.min(innerWidth * .16, 260) + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); wrap.style.setProperty('--gy', (v - .5) * 11 + '%'); }],
+    [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); wrap.style.setProperty('--gy', (v - .5) * 7 + '%'); }],
   ].map(([read, draw]) => ({ read, draw, at: null }));
-  let raf = 0; const tick = () => { raf = 0; let busy = false; for (const p of parts) { const to = p.read(); if (p.at === null) p.at = to; else { const d = to - p.at; if (!d) continue; p.at = Math.abs(d) < .0004 ? to : p.at + d * .16; busy ||= p.at !== to; } p.draw(p.at); } if (busy) raf = requestAnimationFrame(tick); };
+  let raf = 0; const tick = () => { raf = 0; let busy = false; for (const p of parts) { const to = p.read(); if (p.at === null) p.at = to; else { const d = to - p.at; if (!d) continue; p.at = still.matches || Math.abs(d) < .0004 ? to : p.at + d * .16; busy ||= p.at !== to; } p.draw(p.at); } if (busy) raf = requestAnimationFrame(tick); };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const fit = () => { glide = wide.matches; setP.style.height = glide ? film.scrollWidth - film.clientWidth + innerHeight + 'px' : ''; parts.forEach(p => { p.at = null; }); kick(); };
+  const fit = () => { glide = wide.matches; setP.style.height = glide ? (film.scrollWidth - film.clientWidth) * .65 + innerHeight + 'px' : ''; parts.forEach(p => { p.at = null; }); kick(); };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', fit); document.fonts?.ready.then(fit); fit();
+  const name = () => document.querySelectorAll('[data-motion]').forEach(b => { b.textContent = still.matches ? 'Turn on motion' : 'Turn off motion'; }); name();
+  document.querySelectorAll('[data-motion]').forEach(b => b.addEventListener('click', () => { const off = root.classList.toggle('calm'); try { localStorage.motion = off ? 'off' : 'on'; } catch (e) {} name(); fit(); }));
 }
 
 // ---- shortcuts

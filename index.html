@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Ribbed orange speaker under studio light">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('dyn')</script>
+<script>{const c=document.documentElement.classList;let m;try{m=localStorage.motion}catch(e){}c.add('dyn');c.toggle('calm',m?m==='off':matchMedia('(prefers-reduced-motion: reduce)').matches)}</script>
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2")}
@@ -166,46 +166,48 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
  footer .w{grid-template-columns:minmax(0,1fr)}
  .bar{grid-template-columns:minmax(0,1fr);gap:8px}
 }
-/* scroll-driven: only when motion is welcome (the script sets .dyn) */
+/* scroll-driven: the script sets .dyn, and .calm when the visitor prefers less motion: then only the content follows the scroll */
 .pin{position:relative}
 .dyn #mix{will-change:transform;transform-origin:72% 60%}
 .dyn #grade{overflow:clip}
-.dyn #gwrap{margin-inline:calc(50% - 50vw);border-radius:0;clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
-.dyn #gr{transform:translateY(var(--gy,0)) scale(1.14)}
+.dyn #gwrap{width:min(100%,108svh);margin-inline:auto;clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
+.dyn #gr{transform:translateY(var(--gy,0)) scale(1.08)}
+.calm #gr{transform:none}
 .dyn #cmp{will-change:transform}
 .still,html:not(.dyn) .scrolls{display:none}html:not(.dyn) .still{display:grid}
 .dyn #move{padding:0}
-.dyn #move .pin{height:420svh}
-.dyn #move .stage{position:sticky;top:0;height:100svh;overflow:clip;display:grid;align-items:end}
-.dyn #move .shot{position:absolute;inset:0;margin:0;border-radius:0;cursor:auto}
-.dyn #move .shot canvas{transform:scale(1.025);width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
-.dyn #move .head{position:relative;display:block;padding-block:0 clamp(36px,8vh,84px)}
-.dyn #move .stage::after{content:"";position:absolute;inset:0 45% 0 0;background:linear-gradient(90deg,rgba(27,18,19,.82),rgba(27,18,19,.6) 45%,transparent);pointer-events:none}
-.dyn #move .head{z-index:1}
-.dyn #move .head h2{max-width:6em;font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem)}
+.dyn #move .pin{height:320svh}
+.dyn #move .stage{position:sticky;top:0;height:100svh;overflow:clip;display:grid;align-content:center;gap:28px}
+.dyn #move .shot{margin:0;cursor:auto;transform:scale(var(--fs,1));transform-origin:50% 50%}
+.dyn #move .head{display:block;padding:0}
+.dyn #move .head h2{max-width:6em}
 .dyn #move .head p{max-width:19em;margin-top:18px}
+@media(min-width:901px){
+ .dyn #move .stage{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);padding:0 max(20px,3vw) 0 max(20px,(100vw - 1240px)/2)}
+ .dyn #move .shot{order:2;width:min(60vw,133svh)}
+ .dyn #move .head{width:auto;margin:0}
+}
 @media(min-width:901px) and (min-height:620px){
  .dyn #materials,.dyn #setups{padding:0!important}
- .dyn #materials .pin{height:520svh}
+ .dyn #materials .pin{height:380svh}
  .dyn #materials .stage,.dyn #setups .stage{position:sticky;top:0;height:100svh;overflow:clip}
- .dyn #materials .stage{width:100%;gap:0;display:grid;grid-template-columns:minmax(0,1fr) min(58vw,100svh)}
- .dyn #materials .text{align-self:center;padding:0 clamp(28px,4vw,72px) 0 max(20px,(100vw - 1240px)/2)}
- .dyn #matbig{border-radius:0;height:100%;aspect-ratio:auto}
+ .dyn #materials .stage{display:grid;grid-template-columns:minmax(0,1fr) min(50vw,76svh);gap:clamp(28px,5vw,80px);align-items:center;align-content:center}
  .dyn #matbig img{opacity:1;transition:none;object-fit:cover}
  .dyn #setups .stage{display:flex;flex-direction:column;justify-content:center;gap:34px}
  .dyn #setups .film{scroll-snap-type:none;scrollbar-width:none;margin:0;padding-block:0}
- .dyn #setups .film figure{flex-basis:min(50vw,76svh)}
+ .dyn #setups .film figure{flex-basis:min(46vw,70svh)}
  .dyn #setups .film figure img{object-position:calc(50% + var(--ox,0%)) 50%}
 }
-@media(min-width:901px) and (max-width:1240px){.dyn #move .head p{max-width:15em}}
 @media(max-width:900px){
- .dyn #move .pin{height:320svh}
- .dyn #move .stage{align-items:start}
- .dyn #move .stage::after{display:none}
- .dyn #move .head h2{max-width:none}
- .dyn #move .shot{inset:auto 0 0;height:64svh}
- .dyn #move .head{padding-block:64px 0}
+ .dyn #move .pin{height:260svh}
+ .dyn #move .head{order:-1}
+ .dyn #move .head h2,.dyn #move .head p{max-width:none}
+ .dyn #move .shot{margin-inline:20px}
+ .dyn #move .shot canvas{aspect-ratio:1/1;height:auto;object-fit:cover}
 }
+.mo{min-height:44px;padding:0 13px;border:0;background:none;color:inherit;font:inherit;font-weight:550;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+html:not(.calm) nav .mo{display:none}
+footer .mo{padding:0;font-weight:inherit}
 #download .btn.gh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px currentColor;margin-left:8px}
 @media(max-width:480px){#download .btn.gh{margin:10px 0 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -216,7 +218,7 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
   <nav aria-label="Main"><div class="w">
     <a class="brand" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><defs><radialGradient id="g" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9ddd9"/><stop offset="1" stop-color="#8d6c67"/></radialGradient></defs><rect width="34" height="34" rx="9" fill="#f07a2c"/><ellipse cx="18" cy="26" rx="10" ry="2.6" fill="#3d0d15" opacity=".45"/><circle cx="17" cy="16.5" r="9" fill="url(#g)"/></svg>Product studio</a>
     <a href="#noise">Demos</a><a href="#files">Formats</a><a href="#help">Help</a>
-    <a class="btn" href="#download">Download</a>
+    <button class="mo" data-motion type="button">Turn on motion</button><a class="btn" href="#download">Download</a>
   </div></nav>
   <canvas id="mix" width="1600" height="900" role="img" aria-label="Rendered picture of an orange ribbed speaker with a metal dial on a coral pink set. Its brightness follows the lamp sliders."></canvas>
   <div class="w hero">
@@ -323,7 +325,7 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
 </div></section>
 </main>
 <footer><div class="w"><div><b style="font-stretch:110%;font-size:1.1rem">Product studio</b><p>Every picture on this page was path traced in the studio, denoised with Open Image Denoise and toned for the web. The speaker is a made-up product.</p><p>Built on three.js, three-gpu-pathtracer, Open Image Denoise, <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a>.</p></div>
-<div class="row"><a href="#download">Download</a><a href="#help">Help</a><a href="studio/">Try it online</a></div></div></footer>
+<div class="row"><a href="#download">Download</a><a href="#help">Help</a><a href="studio/">Try it online</a><button class="mo" data-motion type="button">Motion</button></div></div></footer>
 <script src="site.js"></script>
 </body>
 </html>
