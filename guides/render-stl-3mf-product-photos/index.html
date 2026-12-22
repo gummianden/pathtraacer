@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Render an STL or 3MF file as a product photo, free | Pathtråcer</title>
+<meta name="description" content="Render realistic pictures of a 3D print before you print it. Open an STL or 3MF in your browser, choose a filament material, light it and save a PNG. Free, no upload.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/">
+<link rel="icon" href="../../icon.svg?v=3" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pathtråcer">
+<meta property="og:title" content="Render an STL or 3MF file as a product photo, free">
+<meta property="og:description" content="Render realistic pictures of a 3D print before you print it. Open an STL or 3MF in your browser, choose a filament material, light it and save a PNG. Free, no upload.">
+<meta property="og:url" content="https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/">
+<meta property="og:image" content="https://gummianden.github.io/pathtraacer/img/m0.webp">
+<meta property="og:image:alt" content="Ribbed speaker rendered in orange plastic">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../guides/page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/#article", "headline": "Turn an STL or 3MF file into a product photo", "description": "Render realistic pictures of a 3D print before you print it. Open an STL or 3MF in your browser, choose a filament material, light it and save a PNG. Free, no upload.", "image": "https://gummianden.github.io/pathtraacer/img/m0.webp", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "mainEntityOfPage": "https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/", "author": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "publisher": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "about": {"@id": "https://gummianden.github.io/pathtraacer/#software"}}, {"@type": "Organization", "@id": "https://gummianden.github.io/pathtraacer/#project", "name": "Pathtråcer", "alternateName": ["Pathtraacer", "Pathtracer studio"], "url": "https://gummianden.github.io/pathtraacer/", "logo": "https://gummianden.github.io/pathtraacer/icon.svg", "sameAs": ["https://github.com/gummianden/pathtraacer"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pathtråcer", "item": "https://gummianden.github.io/pathtraacer/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://gummianden.github.io/pathtraacer/guides/"}, {"@type": "ListItem", "position": 3, "name": "Turn an STL or 3MF file into a product photo", "item": "https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/"}]}]}</script>
+</head>
+<body>
+<header><nav class="w" aria-label="Main"><a class="brand" href="../../"><img src="../../icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a><a href="../../guides/">Guides</a><a href="../../#help">Help</a><a href="../../studio/">Try it online</a><a href="../../#download">Download</a></nav><div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a></p><h1>Turn an STL or 3MF file into a product photo</h1><p class="lead">You can make a realistic picture of a 3D printed product straight from the STL or 3MF file, without printing it first. Pathtråcer opens both formats in the browser, adds plastic with visible layer lines and renders the picture on your own graphics card. It is free, and the file is never uploaded.</p><div class="row"><a class="btn" href="../../studio/">Try it online</a><a class="btn line" href="../../#download">Download it free</a></div></div></header>
+<main class="w"><figure><img src="../../img/m0.webp" width="1200" height="1200" alt="Ribbed speaker rendered in orange plastic on a beige set"><figcaption>Rendered in Pathtråcer. The speaker is a made-up product.</figcaption></figure>
+<h2>What you need</h2>
+<ul><li>An STL or 3MF file from your slicer or CAD program.</li><li>A current version of Chrome or Edge.</li><li>A graphics card with WebGL 2. A dedicated card is much faster than a built-in one.</li></ul>
+<h2>Step by step</h2>
+<ol>
+<li><strong>Open the studio.</strong> Use it <a href="../../studio/">online</a>, or <a href="../../#download">download it</a> and run it without an internet connection.</li>
+<li><strong>Pick a light setup.</strong> Classic softbox is a safe start. High key white suits a web shop.</li>
+<li><strong>Drop the file on the window.</strong> The model lands on the floor at its real size.</li>
+<li><strong>Drag a material onto it.</strong> The list has ready-made PLA and PETG, some with printed layer lines. Drag different materials onto different parts.</li>
+<li><strong>Frame the picture.</strong> Keys 1 to 6 give you hero, profile, front, top, low and detail views.</li>
+<li><strong>Press F12 to render.</strong> Choose the size and format, then save.</li>
+</ol>
+<h2>STL or 3MF: which should you export?</h2>
+<p>Choose 3MF when you can. It stores the units, so the size is right, and it can hold several separate parts. An STL file holds only triangles, with no units, colours or parts.</p>
+<div class="tab"><table><thead><tr><th>&nbsp;</th><th>STL</th><th>3MF</th></tr></thead><tbody>
+<tr><th>Shape</th><td>Triangles</td><td>Triangles</td></tr><tr><th>Units</th><td>Not stored</td><td>Stored</td></tr><tr><th>Separate parts</th><td>Not stored</td><td>Yes</td></tr><tr><th>Smooth shading</th><td>Not stored</td><td>Not stored</td></tr></tbody></table></div>
+<h2>Why curved surfaces can look faceted or marked</h2>
+<p>Neither format says which edges should look smooth. Pathtråcer works that out on import and repairs the shading, so a round surface looks round. If you still see flat facets, the export was too coarse. Export again from CAD with a finer resolution.</p>
+<h2>Making it look like a real print</h2>
+<ul><li><strong>Keep the layer lines.</strong> They are what people recognise as a 3D print. Scale them to match your layer height.</li><li><strong>Use a large, soft lamp.</strong> Small lamps exaggerate every line.</li><li><strong>Add a strip light behind.</strong> It separates a dark print from a dark background.</li><li><strong>Add light wear.</strong> A trace of fingerprints or fine scratches stops plastic from looking computer made.</li></ul>
+<p>Say in your listing that the picture is a render if buyers could take it for a photo of the finished item. Some marketplaces have their own rules for this.</p><h2>Try it on your own model</h2><p>Open the studio in Chrome or Edge and drop in a file. There is no account and nothing to pay.</p><div class="row"><a class="btn" href="../../studio/">Try it online</a><a class="btn line" href="../../#download">Download it free</a></div><h2>More guides</h2><ul><li><a href="../free-keyshot-alternative/">A free alternative to KeyShot for product pictures</a></li><li><a href="../product-lighting-setups/">Eight product lighting setups, on the same product</a></li><li><a href="../path-tracing-in-the-browser/">How path tracing works in a browser</a></li></ul></main>
+<footer><div class="w"><p>Free and open source product rendering in your browser.</p><div><a href="../../">Pathtråcer</a><a href="https://github.com/gummianden/pathtraacer">GitHub</a></div></div></footer>
+</body>
+</html>

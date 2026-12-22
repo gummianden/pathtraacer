@@ -1,0 +1,23 @@
+# Pathtråcer
+
+> Pathtråcer (also written Pathtraacer) is a free, open source (MIT) product photography studio for 3D models. It path traces realistic product pictures in Chrome or Edge on the user's own graphics card. Models are not uploaded, and a downloaded copy works offline.
+
+- Opens: 3MF, STL, GLB, GLTF, OBJ (with MTL and textures), HDR environments. Does not open STEP, native CAD files or FBX.
+- Saves: PNG (8 or 16 bit), JPEG, OpenEXR and TIFF (32 bit), MP4 or numbered frames, and ten passes such as albedo, normals, depth and ID masks.
+- Includes: 81 materials, eight light setups, six camera moves, texture layers, fingerprints and scratches, a denoiser.
+- Needs: a current Chrome or Edge and a graphics card with WebGL 2. The denoiser needs WebGPU.
+- Price: free, also for paid work. No account.
+
+## Pages
+
+- [Website](https://gummianden.github.io/pathtraacer/): what it does, live demos, setup and help
+- [Studio](https://gummianden.github.io/pathtraacer/studio/): the program, running online
+- [Source code](https://github.com/gummianden/pathtraacer): MIT licence
+- [Danish page](https://gummianden.github.io/pathtraacer/da/): the same in short, in Danish
+
+## Guides
+
+- [Turn an STL or 3MF file into a product photo](https://gummianden.github.io/pathtraacer/guides/render-stl-3mf-product-photos/): Render realistic pictures of a 3D print before you print it. Open an STL or 3MF in your browser, choose a filament material, light it and save a PNG. Free, no upload.
+- [A free alternative to KeyShot for product pictures](https://gummianden.github.io/pathtraacer/guides/free-keyshot-alternative/): How Pathtråcer, a free and open source product renderer in the browser, compares with KeyShot and Blender: price, formats, rendering, and when to choose which.
+- [Eight product lighting setups, on the same product](https://gummianden.github.io/pathtraacer/guides/product-lighting-setups/): See eight product photography lighting setups on the same object: softbox, high key, low key, edge light, window light, gels and flat lay. Lamp positions and when to use each.
+- [How path tracing works in a browser](https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/): What path tracing is, how it differs from ray tracing, why pictures start grainy, what a denoiser does, and how a web page can do it with WebGL and WebGPU.

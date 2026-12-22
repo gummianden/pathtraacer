@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Path tracing in the browser: how it works | Pathtråcer</title>
+<meta name="description" content="What path tracing is, how it differs from ray tracing, why pictures start grainy, what a denoiser does, and how a web page can do it with WebGL and WebGPU.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/">
+<link rel="icon" href="../../icon.svg?v=3" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pathtråcer">
+<meta property="og:title" content="Path tracing in the browser: how it works">
+<meta property="og:description" content="What path tracing is, how it differs from ray tracing, why pictures start grainy, what a denoiser does, and how a web page can do it with WebGL and WebGPU.">
+<meta property="og:url" content="https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/">
+<meta property="og:image" content="https://gummianden.github.io/pathtraacer/img/set.jpg">
+<meta property="og:image:alt" content="Still life with a speaker, plant, apple, bowl and vase in leafy sunlight">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../guides/page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/#article", "headline": "How path tracing works in a browser", "description": "What path tracing is, how it differs from ray tracing, why pictures start grainy, what a denoiser does, and how a web page can do it with WebGL and WebGPU.", "image": "https://gummianden.github.io/pathtraacer/img/set.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "mainEntityOfPage": "https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/", "author": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "publisher": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "about": {"@id": "https://gummianden.github.io/pathtraacer/#software"}}, {"@type": "Organization", "@id": "https://gummianden.github.io/pathtraacer/#project", "name": "Pathtråcer", "alternateName": ["Pathtraacer", "Pathtracer studio"], "url": "https://gummianden.github.io/pathtraacer/", "logo": "https://gummianden.github.io/pathtraacer/icon.svg", "sameAs": ["https://github.com/gummianden/pathtraacer"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pathtråcer", "item": "https://gummianden.github.io/pathtraacer/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://gummianden.github.io/pathtraacer/guides/"}, {"@type": "ListItem", "position": 3, "name": "How path tracing works in a browser", "item": "https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/"}]}]}</script>
+</head>
+<body>
+<header><nav class="w" aria-label="Main"><a class="brand" href="../../"><img src="../../icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a><a href="../../guides/">Guides</a><a href="../../#help">Help</a><a href="../../studio/">Try it online</a><a href="../../#download">Download</a></nav><div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a></p><h1>How path tracing works in a browser</h1><p class="lead">Path tracing makes a picture by following rays of light as they bounce around a scene, many times for each pixel, and averaging the result. Soft shadows, reflections, glass and colour bouncing between objects all come from that one idea. A modern graphics card can do it inside a normal web page.</p><div class="row"><a class="btn" href="../../studio/">Try it online</a><a class="btn line" href="../../#download">Download it free</a></div></div></header>
+<main class="w"><figure><img src="../../img/set.jpg" width="1280" height="800" alt="Still life with a speaker, a plant, an apple, a wooden bowl and a vase"><figcaption>Path traced in Pathtråcer with one lamp shining through a leaf pattern and one soft fill.</figcaption></figure>
+<h2>What happens for each pixel</h2>
+<ol><li>A ray leaves the camera through the pixel and hits a surface.</li><li>The material decides where the ray goes next: a mirror sends it one way, matt paint sends it anywhere, glass lets it through.</li><li>At each hit, the renderer also checks how much light arrives from the lamps.</li><li>After several bounces, the light found along the way becomes one sample.</li><li>The pixel is the average of all its samples.</li></ol>
+<h2>Path tracing and ray tracing</h2>
+<p>Ray tracing is the general technique of following rays. Path tracing is one way to use it, where each ray keeps bouncing in random directions to capture all the light in a scene. Games often ray trace only reflections or shadows and estimate the rest.</p>
+<h2>Why the picture starts grainy</h2>
+<p>Each sample is a random guess, so few samples give a noisy average. The grain falls with the square root of the samples: <strong>four times as many samples halve it</strong>. That is why the last bit of grain takes the longest.</p>
+<div class="two"><figure><img src="../../img/n4.webp" width="960" height="720" alt="Grainy picture of a white speaker after four samples per pixel" loading=lazy><figcaption>4 samples per pixel, straight from the renderer.</figcaption></figure><figure><img src="../../img/d64.webp" width="1440" height="1080" alt="Smooth picture of the same speaker" loading=lazy><figcaption>64 samples per pixel, denoised.</figcaption></figure></div>
+<h2>What a denoiser does</h2>
+<p>A denoiser is a neural network trained to remove grain. It also gets the surface colours and directions of the scene, so it can tell grain from real detail. Pathtråcer uses Open Image Denoise, running on WebGPU.</p>
+<h2>How a web page can do this</h2>
+<ul><li><strong>WebGL 2</strong> runs the path tracer on the graphics card, through the open source library three-gpu-pathtracer.</li><li><strong>A bounding volume hierarchy</strong> sorts the triangles into boxes, so each ray tests a few of them instead of millions.</li><li><strong>WebGPU</strong> runs the denoiser.</li></ul>
+<p>Nothing is sent to a server. The files stay on your computer, and a downloaded copy works offline.</p>
+<h2>What limits the speed</h2>
+<ul><li>The graphics card matters most. A dedicated card is far faster than a built-in one.</li><li>Twice the width and height means four times the work.</li><li>Glass needs more bounces than plastic.</li></ul><h2>Try it on your own model</h2><p>Open the studio in Chrome or Edge and drop in a file. There is no account and nothing to pay.</p><div class="row"><a class="btn" href="../../studio/">Try it online</a><a class="btn line" href="../../#download">Download it free</a></div><h2>More guides</h2><ul><li><a href="../render-stl-3mf-product-photos/">Turn an STL or 3MF file into a product photo</a></li><li><a href="../free-keyshot-alternative/">A free alternative to KeyShot for product pictures</a></li><li><a href="../product-lighting-setups/">Eight product lighting setups, on the same product</a></li></ul></main>
+<footer><div class="w"><p>Free and open source product rendering in your browser.</p><div><a href="../../">Pathtråcer</a><a href="https://github.com/gummianden/pathtraacer">GitHub</a></div></div></footer>
+</body>
+</html>
