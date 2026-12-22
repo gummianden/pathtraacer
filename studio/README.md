@@ -1,4 +1,4 @@
-# Product studio
+# Pathtråce
 
 A path-traced product photography studio that runs in your browser. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
 
@@ -6,9 +6,9 @@ A path-traced product photography studio that runs in your browser. Import a mod
 
 ## Get it
 
-Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/product-studio/archive/refs/heads/main.zip)), or clone it:
+Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/pathtraace/archive/refs/heads/main.zip)), or clone it:
 
-    git clone https://github.com/gummianden/product-studio.git
+    git clone https://github.com/gummianden/pathtraace.git
 
 ## Start it
 
