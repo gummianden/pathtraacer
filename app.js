@@ -705,10 +705,13 @@ function syncGeo(mesh) {
 
 // ================================================================ floor / backdrop
 
-const SWEEP = { R: 1400 };
+// SEG: steps around the floor and the paper. Both need the same corners, or light leaks in through the gaps between them.
+const SWEEP = { R: 1400, SEG: 160 };
 function floorGeo(R) {
-	const g = new THREE.CircleGeometry(R, 128).rotateX(-Math.PI / 2);
+	const g = new THREE.CircleGeometry(R, SWEEP.SEG).rotateX(-Math.PI / 2);
 	const p = g.attributes.position, uv = g.attributes.uv;
+	// the rim gets exactly the corners that the lathe in cycGeo makes; its first corner is a quarter turn further on
+	for (let i = 0; i <= SWEEP.SEG; i++) { const a = (i + SWEEP.SEG / 4) % SWEEP.SEG / SWEEP.SEG * Math.PI * 2; p.setXYZ(i + 1, R * Math.sin(a), 0, R * Math.cos(a)); }
 	for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), -p.getZ(i));
 	g.computeTangents?.();
 	return g;
@@ -718,7 +721,7 @@ function cycGeo(R0) {
 	const pts = [];
 	for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push(new THREE.Vector2(R0 + RC * Math.sin(a), RC - RC * Math.cos(a))); }
 	pts.push(new THREE.Vector2(R0 + RC, HTOP));
-	const g = new THREE.LatheGeometry(pts, 160);
+	const g = new THREE.LatheGeometry(pts, SWEEP.SEG);
 	const p = g.attributes.position, uv = g.attributes.uv;
 	for (let i = 0; i < p.count; i++) {
 		const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -898,6 +901,18 @@ function fileMaps(m) {
 	return Object.values(fm).some(v => v && v.isTexture) || fm.side !== THREE.FrontSide || fm.alphaTest ? fm : null;
 }
 
+// Compressed files store positions, normals and UVs as small whole numbers, and some files weave them together in one
+// array. Whole numbers overflow once they are scaled to millimetres, so everything is unpacked to plain floats first.
+function plainFloats(g) {
+	for (const [name, a] of Object.entries(g.attributes)) {
+		if (!a.isInterleavedBufferAttribute && !a.normalized && a.array instanceof Float32Array) continue;
+		const n = a.itemSize, f = new Float32Array(a.count * n);
+		for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) f[i * n + k] = a.getComponent(i, k);
+		g.setAttribute(name, new THREE.BufferAttribute(f, n));
+	}
+	return g;
+}
+
 // turn any loaded object tree into a flat group of meshes with baked transforms
 function flatten(obj, unit, opts) {
 	obj.updateMatrixWorld(true);
@@ -910,13 +925,12 @@ function flatten(obj, unit, opts) {
 		const mats = Array.isArray(o.material) ? o.material : [o.material];
 		const groups = Array.isArray(o.material) && o.geometry.groups.length ? o.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }];
 		for (const gr of groups) {
-			let g = o.geometry;
+			let g = plainFloats(o.geometry.clone());
 			if (groups.length > 1) {
-				g = g.index ? g.clone() : g.clone();
 				if (g.index) { const idx = g.index.array.slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(idx, 1)); }
 				else g = subNonIndexed(g, gr.start, gr.count);
 				g.clearGroups();
-			} else { g = g.clone(); g.clearGroups(); }
+			} else g.clearGroups();
 			g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(S1, o.matrixWorld));
 			for (const name of Object.keys(g.morphAttributes)) delete g.morphAttributes[name];
 			const srcMat = mats[gr.materialIndex] || mats[0];
@@ -979,6 +993,9 @@ async function parseModel(files, recId) {
 			const data = ext === 'glb' ? main.bytes : new TextDecoder().decode(main.bytes);
 			const g = await loader.parseAsync(data, '');
 			obj = g.scene; unit = 1000; note = 'glTF is in metres, scaled to millimetres';
+			const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+			// the format says metres, but many CAD exports keep their millimetres; nobody shoots a product of more than 30 m
+			if (Math.max(s.x, s.y, s.z) > 30) { unit = 1; note = 'glTF looked like millimetres, kept its size'; }
 		} else if (ext === 'obj') {
 			const ol = new OBJLoader(manager);
 			const mtl = files.find(f => /\.mtl$/i.test(f.name));
