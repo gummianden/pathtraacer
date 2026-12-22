@@ -2,6 +2,8 @@
 
 A path-traced product photography studio that runs in your browser. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
 
+**[Website](https://gummianden.github.io/product-studio/)** · **[Try it online](https://gummianden.github.io/product-studio/studio/)**
+
 ![Ribbed orange speaker lit by a softbox, a strip light and a window](docs/hero.jpg)
 
 ## Get it
