@@ -1,17 +1,17 @@
 {
 "country-AD": 4,
 "country-AE": 1,
-"country-DK": 2,
+"country-DK": 3,
 "country-IN": 1,
 "country-RU": 1,
-"country-unknown": 2,
+"country-unknown": 3,
 "page-guides-free-keyshot-alternative": 2,
 "page-guides-path-tracing-in-the-browser": 2,
 "page-guides-product-lighting-setups": 1,
 "page-guides-render-stl-3mf-product-photos": 1,
-"page-home": 5,
+"page-home": 8,
 "page-studio": 1,
-"source-direct": 4,
+"source-direct": 6,
 "source-github": 1,
-"visit": 7
+"visit": 9
 }

@@ -1,12 +1,12 @@
 date,type,name,visits
-2026-12-22,total,all pages,7
-2026-12-22,country,Denmark,2
-2026-12-22,country,Unknown,2
+2026-12-22,total,all pages,9
+2026-12-22,country,Denmark,3
+2026-12-22,country,Unknown,3
 2026-12-22,country,India,1
 2026-12-22,country,Russia,1
-2026-12-22,source,Direct or unknown,4
+2026-12-22,source,Direct or unknown,6
 2026-12-22,source,GitHub,1
-2026-12-22,page,Front page,5
+2026-12-22,page,Front page,8
 2026-12-22,page,Guide: KeyShot alternative,2
 2026-12-22,page,Guide: path tracing,2
 2026-12-22,page,Guide: STL and 3MF,1
