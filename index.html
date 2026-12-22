@@ -54,7 +54,7 @@ nav .w{display:flex;align-items:center;gap:6px;padding-block:14px}
 .brand svg{width:34px;height:34px}
 nav a:not(.brand,.btn){display:inline-flex;align-items:center;min-height:44px;padding-inline:13px;text-decoration:none;font-weight:550}
 nav a:not(.brand,.btn):hover{text-decoration:underline}
-nav .btn{min-height:44px;padding:8px 18px;margin-left:8px}
+nav .btn{min-height:44px;padding:8px 18px;margin-left:8px;white-space:nowrap}
 /* hero */
 #top{position:relative;padding:0;background:var(--pink);overflow:clip}
 #mix{position:absolute;inset:0;width:100%;height:100%}
@@ -159,6 +159,8 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
  .first{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:480px){nav .btn:not(.line){display:none}}
+@media(max-width:720px){nav a:not(.brand,.btn){display:none}}
 @media(max-width:640px){
  nav a:not(.brand,.btn){display:none}
  section{padding-block:64px}
@@ -166,6 +168,7 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
  dl>div{grid-template-columns:minmax(0,1fr)}
  #move .shot canvas{aspect-ratio:4/3}
  footer .w{grid-template-columns:minmax(0,1fr)}
+ nav .btn+.btn{margin-left:0}
  .bar{grid-template-columns:minmax(0,1fr);gap:8px}
 }
 /* scroll-driven: the script sets .dyn, and .calm when the visitor prefers less motion: then only the content follows the scroll */
@@ -219,7 +222,7 @@ footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inl
   <nav aria-label="Main"><div class="w">
     <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a57"/><stop offset="1" stop-color="#f0642a"/></linearGradient><radialGradient id="lb" cx=".3" cy=".25" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#f3e9e4"/><stop offset=".72" stop-color="#b39189"/><stop offset="1" stop-color="#5f3a38"/></radialGradient></defs><rect width="32" height="32" rx="8" fill="url(#la)"/><ellipse cx="19.9" cy="26.57" rx="9.75" ry="1.5" fill="#3d0d15" fill-opacity="0.55"/><path d="M13.6 11.05L20.03 3.39M16.43 4.32L20.03 3.39L19.74 7.09" fill="none" stroke="#3d0d15" stroke-width="1.7" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.17 3.39L13.6 11.05" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.6" cy="19.9" r="7.5" fill="url(#lb)"/></svg>Pathtråce</a>
     <a href="#noise">Demos</a><a href="#files">Formats</a><a href="#help">Help</a>
-    <a class="btn" href="#download">Download</a>
+    <a class="btn line" href="studio/">Try it online</a><a class="btn" href="#download">Download</a>
   </div></nav>
   <canvas id="mix" width="1600" height="900" role="img" aria-label="Rendered picture of an orange ribbed speaker with a metal dial on a coral pink set. Its brightness follows the lamp sliders."></canvas>
   <div class="w hero">
