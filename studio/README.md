@@ -1,0 +1,71 @@
+# Product studio
+
+A path-traced product photography studio that runs in your browser. Import a model, light it, choose materials and save a picture or a video. Everything happens on your own computer: no account, no uploads, and no internet connection once this folder is unpacked.
+
+![Ribbed orange speaker lit by a softbox, a strip light and a window](docs/hero.jpg)
+
+## Get it
+
+Press **Code**, then **Download ZIP** on this page ([direct link](https://github.com/gummianden/product-studio/archive/refs/heads/main.zip)), or clone it:
+
+    git clone https://github.com/gummianden/product-studio.git
+
+## Start it
+
+**Windows**
+
+1. Unzip the whole folder. Do not start it from inside the zip.
+2. Double-click `Open studio.cmd`. If Windows shows a blue warning, choose More info, then Run anyway. It is a short text file that you can read in Notepad first.
+3. The studio opens in your browser. Keep the black window open while you work.
+
+**Mac and Linux**
+
+You need Node.js or Python 3. Open a terminal in this folder and run:
+
+    sh open-studio.sh
+
+**Any other web server** works too, for example `npx serve` or `python3 -m http.server`. The folder holds only static files.
+
+Opening `index.html` directly does not work, because browsers block scripts and data for pages opened from disk.
+
+## What you need
+
+- A current Chrome or Edge. Denoising uses WebGPU; without it the rest of the studio still works.
+- A graphics card with WebGL 2. A dedicated card renders much faster than a built-in one.
+- About 130 MB of disk space.
+
+![Still life with a speaker, a plant, an apple and a vase](docs/set.jpg)
+
+## Files it opens and saves
+
+- Opens: 3MF, STL, GLB, GLTF, OBJ (with MTL and textures), HDR environments.
+- Saves: PNG (8 or 16 bit), JPEG, OpenEXR and TIFF (32 bit), MP4 or PNG frames, and separate passes such as albedo, normals, depth and ID masks.
+
+## If something goes wrong
+
+- **Nothing opens:** go to http://localhost:8420 yourself.
+- **"Ports are in use":** another copy is still running. Close its window.
+- **The picture stays grainy:** give it more samples, or switch on Denoise in Chrome or Edge.
+- **Rendering is slow:** press Ctrl+K and run Speed test. On a laptop, set the browser to the high-performance graphics card in Windows Settings, Display, Graphics.
+- **Your scene is gone:** scenes are kept in the browser for each address. Save with Ctrl+S to keep a file.
+
+## Change it
+
+There is no build step. Edit a file and reload the page.
+
+| File | What it does |
+| --- | --- |
+| `index.html` | Layout and styles |
+| `app.js` | The scene, tools, rendering and saving |
+| `look.js` | Colour and film look |
+| `layers.js`, `bakegpu.js` | Texture layers |
+| `anim.js` | Camera moves and video |
+| `export.js` | File formats and passes |
+| `data.js` | Materials, environments and props |
+| `vendor/` | Libraries, all bundled |
+| `server/` | The small local web server |
+| `examples/site-pictures/` | Scripts that render the pictures on the website. With Node.js: `node examples/site-pictures/render.js . A0-3` |
+
+## Licence
+
+MIT, see `LICENSE`. Libraries and scanned data have their own licences, listed in `THIRD-PARTY.md`.

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product studio</title>
+<meta name="description" content="A free, open source photo studio for 3D models that runs in your browser. Drop in a model, place the lamps and render it with real light.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://gummianden.github.io/product-studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Product studio">
+<meta property="og:description" content="A free, open source photo studio for 3D models that runs in your browser. Drop in a model, place the lamps and render it with real light.">
+<meta property="og:url" content="https://gummianden.github.io/product-studio/">
+<meta property="og:image" content="https://gummianden.github.io/product-studio/img/hero.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Ribbed orange speaker under studio light">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('dyn')</script>
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2")}
+:root{color-scheme:light;--pink:#e79a94;--wine:#3d0d15;--wine2:#6b2029;--blush:#fff;--line:#e6c9c5;--orange:#f07a2c;--dark:#1b1213;--pale:#f6dcd8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blush);color:var(--wine);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+::selection{background:var(--orange);color:var(--dark)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+h1,h2{font-stretch:116%;font-weight:640;line-height:1.04;letter-spacing:-.022em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.25rem,1.3rem + 3.3vw,3.9rem)}
+h2{font-size:clamp(1.85rem,1.3rem + 2vw,3rem)}
+h3{font-size:1.14rem;font-weight:650;line-height:1.3;margin:0 0 6px}
+p{margin:0;max-width:64ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+img,canvas{display:block;max-width:100%;height:auto}
+.w{width:min(1240px,100% - 40px);margin-inline:auto}
+.lead{font-size:clamp(1.06rem,1rem + .35vw,1.25rem);line-height:1.5}
+section{padding-block:clamp(64px,9vw,128px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border:1.5px solid transparent;border-radius:999px;background:var(--wine);color:#fff;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--wine2)}.btn.line{background:none;border-color:currentColor;color:inherit}.btn.line:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
+.btn[disabled]{opacity:.65;cursor:progress}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+/* controls */
+input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(currentColor,currentColor) 0/var(--v,50%) 100% no-repeat,color-mix(in srgb,currentColor 28%,transparent)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 28%,transparent)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:currentColor}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--thumb,#fff);border:2px solid currentColor}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--thumb,#fff);border:2px solid currentColor}
+/* nav */
+nav{position:absolute;inset:0 0 auto;z-index:5}
+nav .w{display:flex;align-items:center;gap:6px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;font-weight:680;font-stretch:110%;font-size:1.1rem;text-decoration:none;min-height:44px;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+nav a:not(.brand,.btn){display:inline-flex;align-items:center;min-height:44px;padding-inline:13px;text-decoration:none;font-weight:550}
+nav a:not(.brand,.btn):hover{text-decoration:underline}
+nav .btn{min-height:44px;padding:8px 18px;margin-left:8px}
+/* hero */
+#top{position:relative;padding:0;background:var(--pink);overflow:clip}
+#mix{position:absolute;inset:0;width:100%;height:100%}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:min(900px,max(700px,100svh));padding-block:clamp(96px,12vh,140px) 40px;gap:36px;pointer-events:none}
+.hero>*{pointer-events:auto}
+.pitch{width:min(500px,42%)}
+.pitch p{margin:20px 0 28px}
+.lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;align-items:center;width:min(500px,42%);padding:16px 20px;border-radius:18px;background:var(--blush)}
+.lamps .play{grid-column:1/-1;margin-top:6px}
+.lamp label{display:flex;justify-content:space-between;font-weight:600;font-size:.94rem}
+.lamp{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:center}
+.lamp input[type=color]{grid-row:1/3;width:32px;height:44px;padding:6px 0;border:0;background:none;cursor:pointer}
+.lamp input[type=color]::-webkit-color-swatch-wrapper{padding:0}.lamp input[type=color]::-webkit-color-swatch{border:1.5px solid var(--wine);border-radius:50%}.lamp input[type=color]::-moz-color-swatch{border:1.5px solid var(--wine);border-radius:50%}
+.lamp input[type=range]{height:34px}
+.play{min-width:132px;min-height:44px;padding:8px 16px}
+.under{background:var(--blush)}
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start}
+.intro p+p{margin-top:18px}
+/* split demos */
+.duo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.duo.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.duo p{margin-top:18px}
+.shot{border-radius:20px;overflow:clip;position:relative;background:#0002}
+.shot img,.shot canvas{width:100%;height:auto}
+/* noise */
+#noise{background:#eda250}
+.cmp{--x:50%;aspect-ratio:4/3;touch-action:pan-y;cursor:ew-resize}
+.cmp img{user-select:none;-webkit-user-drag:none;position:absolute;inset:0;height:100%;object-fit:cover}
+.cmp .clean{clip-path:inset(0 0 0 var(--x))}
+.cmp::after{content:"";position:absolute;inset-block:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff}
+.cmp b{position:absolute;bottom:16px;padding:6px 12px;border-radius:99px;background:var(--wine);color:#fff;font-size:.88rem;font-weight:600;z-index:1}
+.cmp b:first-of-type{left:16px}.cmp b:last-of-type{right:16px}
+.seg{display:inline-flex;margin-top:22px;border:1.5px solid var(--wine);border-radius:99px;padding:3px}
+.seg button{min-width:58px;min-height:44px;border:0;border-radius:99px;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:1rem;line-height:1;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--wine);color:#fff}
+.ctl{display:block;margin-top:22px;font-weight:600}
+/* materials */
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.mats button{padding:0 0 10px;border:2px solid transparent;border-radius:16px;background:#f8e6e3;color:inherit;font-family:inherit;font-weight:550;font-size:.92rem;line-height:1.2;cursor:pointer;overflow:clip}
+.mats img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:9px}
+.mats button[aria-pressed=true]{border-color:var(--wine)}
+#matbig{aspect-ratio:1}#matbig img{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .45s cubic-bezier(.16,1,.3,1)}#matbig img.on{opacity:1}
+/* move */
+#move{background:var(--dark);color:var(--pale);padding-bottom:clamp(40px,6vw,80px)}
+#move .shot{margin-top:40px;background:none;cursor:grab;touch-action:pan-y;user-select:none}
+#move .shot:active{cursor:grabbing}
+#move .shot canvas{aspect-ratio:16/9;object-fit:cover}
+#move input{--thumb:var(--dark)}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(28px,5vw,80px);align-items:end}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:16px}
+#move .btn{background:var(--pale);color:var(--dark)}#move .btn:hover{background:#fff}
+/* setups */
+.film{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:40px;padding:4px max(20px,(100% - 1240px)/2) 18px;scroll-padding-inline:max(20px,(100% - 1240px)/2);scrollbar-color:var(--wine2) transparent}
+.film figure{flex:0 0 min(420px,80vw);margin:0;scroll-snap-align:start}
+.film img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#0001}
+.film figcaption{margin-top:12px}.film figcaption b{display:block;font-weight:650}
+.arrows{display:flex;gap:8px;justify-content:flex-end}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--wine);background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.arrows button:hover{background:var(--wine);color:#fff}
+/* grade */
+#grade{background:var(--pink)}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 28px;margin-top:20px}
+.grade label{font-weight:600}
+/* files */
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);margin-top:44px}
+dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 24px;padding-block:15px;border-top:1px solid var(--line)}dt{font-weight:650}dd{margin:0}
+/* download */
+#download{background:var(--wine);color:var(--pale)}
+#download h2,#download h3{color:#fff}
+#download .btn{background:var(--orange);color:var(--dark)}#download .btn:hover{background:#ff9a55}
+.dl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px)}
+.dl p{margin-top:18px}.dl .btn{margin-top:26px}
+progress{appearance:none;display:block;width:100%;height:8px;margin-top:18px;border:0;border-radius:8px;overflow:hidden;background:#ffffff2b}progress::-webkit-progress-bar{background:#ffffff2b}progress::-webkit-progress-value{background:var(--orange)}progress::-moz-progress-bar{background:var(--orange)}progress[hidden]{display:none}
+.os{display:grid;gap:34px}
+.os>div{padding-top:20px;border-top:1px solid #ffffff3d}
+ol{margin:0;padding-left:1.4em}li{padding-left:.3em;margin-block:7px}li::marker{font-weight:650}
+code,kbd{font:inherit;font-weight:600}
+pre{margin:12px 0;padding:14px 18px;border-radius:12px;background:#0004;color:#fff;font:500 1rem/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+/* help */
+.first{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(24px,4vw,56px);margin:40px 0 0;padding:0;list-style-position:inside}
+.first li{margin:0;padding:0}.first li::marker{font-size:1.14rem}.first h3{display:inline}.first p{margin-top:6px}
+.sub{margin:clamp(56px,7vw,88px) 0 22px;font-size:clamp(1.35rem,1.15rem + .8vw,1.75rem);font-stretch:110%}
+.keys{columns:3 280px;column-gap:clamp(24px,4vw,56px)}
+.keys div{break-inside:avoid;margin-bottom:26px}
+.keys p{display:flex;justify-content:space-between;gap:16px;padding-block:7px;border-top:1px solid var(--line);font-size:1rem}
+kbd{white-space:nowrap}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,6vw,96px)}
+footer{background:var(--dark);color:var(--pale);padding-block:56px 40px}
+footer .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:start}
+footer p{font-size:.95rem;margin-top:12px}
+footer .row a{min-height:44px;display:inline-flex;align-items:center;padding-inline:8px}
+@media(max-width:900px){
+ .intro,.duo,.duo.flip,.head,.files,.dl{grid-template-columns:minmax(0,1fr)}
+ html:not(.dyn) .duo.flip .shot,.duo.flip .shot{order:-1}
+ #mix{position:relative;inset:auto;height:auto;aspect-ratio:5/4;order:2;width:100%}
+ #top{display:flex;flex-direction:column}
+ .hero{display:contents}
+ .pitch{width:min(640px,100% - 40px);margin-inline:auto;padding:96px 0 8px;order:1}
+ .lamps{order:3;width:calc(100% - 24px);margin:0 auto 24px;margin-top:-20px;position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;padding:14px 16px}
+ .first{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ nav a:not(.brand,.btn){display:none}
+ section{padding-block:64px}
+ .first,.qa{grid-template-columns:minmax(0,1fr)}
+ dl>div{grid-template-columns:minmax(0,1fr)}
+ #move .shot canvas{aspect-ratio:4/3}
+ footer .w{grid-template-columns:minmax(0,1fr)}
+ .bar{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+/* scroll-driven: only when motion is welcome (the script sets .dyn) */
+.pin{position:relative}
+.dyn #mix{will-change:transform;transform-origin:72% 60%}
+.dyn #grade{overflow:clip}
+.dyn #gwrap{margin-inline:calc(50% - 50vw);border-radius:0;clip-path:inset(0 var(--gi,0px) round var(--gr,0px))}
+.dyn #gr{transform:translateY(var(--gy,0)) scale(1.14)}
+.dyn #cmp{will-change:transform}
+.still,html:not(.dyn) .scrolls{display:none}html:not(.dyn) .still{display:grid}
+.dyn #move{padding:0}
+.dyn #move .pin{height:420svh}
+.dyn #move .stage{position:sticky;top:0;height:100svh;overflow:clip;display:grid;align-items:end}
+.dyn #move .shot{position:absolute;inset:0;margin:0;border-radius:0;cursor:auto}
+.dyn #move .shot canvas{transform:scale(1.025);width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+.dyn #move .head{position:relative;display:block;padding-block:0 clamp(36px,8vh,84px)}
+.dyn #move .stage::after{content:"";position:absolute;inset:0 45% 0 0;background:linear-gradient(90deg,rgba(27,18,19,.82),rgba(27,18,19,.6) 45%,transparent);pointer-events:none}
+.dyn #move .head{z-index:1}
+.dyn #move .head h2{max-width:6em;font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem)}
+.dyn #move .head p{max-width:19em;margin-top:18px}
+@media(min-width:901px) and (min-height:620px){
+ .dyn #materials,.dyn #setups{padding:0!important}
+ .dyn #materials .pin{height:520svh}
+ .dyn #materials .stage,.dyn #setups .stage{position:sticky;top:0;height:100svh;overflow:clip}
+ .dyn #materials .stage{width:100%;gap:0;display:grid;grid-template-columns:minmax(0,1fr) min(58vw,100svh)}
+ .dyn #materials .text{align-self:center;padding:0 clamp(28px,4vw,72px) 0 max(20px,(100vw - 1240px)/2)}
+ .dyn #matbig{border-radius:0;height:100%;aspect-ratio:auto}
+ .dyn #matbig img{opacity:1;transition:none;object-fit:cover}
+ .dyn #setups .stage{display:flex;flex-direction:column;justify-content:center;gap:34px}
+ .dyn #setups .film{scroll-snap-type:none;scrollbar-width:none;margin:0;padding-block:0}
+ .dyn #setups .film figure{flex-basis:min(50vw,76svh)}
+ .dyn #setups .film figure img{object-position:calc(50% + var(--ox,0%)) 50%}
+}
+@media(min-width:901px) and (max-width:1240px){.dyn #move .head p{max-width:15em}}
+@media(max-width:900px){
+ .dyn #move .pin{height:320svh}
+ .dyn #move .stage{align-items:start}
+ .dyn #move .stage::after{display:none}
+ .dyn #move .head h2{max-width:none}
+ .dyn #move .shot{inset:auto 0 0;height:64svh}
+ .dyn #move .head{padding-block:64px 0}
+}
+#download .btn.gh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px currentColor;margin-left:8px}
+@media(max-width:480px){#download .btn.gh{margin:10px 0 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top">
+  <nav aria-label="Main"><div class="w">
+    <a class="brand" href="#top"><svg viewBox="0 0 34 34" aria-hidden="true"><defs><radialGradient id="g" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9ddd9"/><stop offset="1" stop-color="#8d6c67"/></radialGradient></defs><rect width="34" height="34" rx="9" fill="#f07a2c"/><ellipse cx="18" cy="26" rx="10" ry="2.6" fill="#3d0d15" opacity=".45"/><circle cx="17" cy="16.5" r="9" fill="url(#g)"/></svg>Product studio</a>
+    <a href="#noise">Demos</a><a href="#files">Formats</a><a href="#help">Help</a>
+    <a class="btn" href="#download">Download</a>
+  </div></nav>
+  <canvas id="mix" width="1600" height="900" role="img" aria-label="Rendered picture of an orange ribbed speaker with a metal dial on a coral pink set. Its brightness follows the lamp sliders."></canvas>
+  <div class="w hero">
+    <div class="pitch">
+      <h1>A photo studio for 3D models, in your browser</h1>
+      <p class="lead">Drop in a model, place softboxes around it and render a picture with real light. It is free and open source, and your models stay on your computer.</p>
+      <div class="row"><a class="btn" href="#download">Download the studio</a><a class="btn line" href="studio/">Try it online</a></div>
+    </div>
+    <div class="lamps" id="lamps" role="group" aria-label="Lamps in this picture"></div>
+  </div>
+</header>
+<main>
+<section class="under"><div class="w intro">
+  <h2>Light behaves here the way it does on a real set</h2>
+  <div><p class="lead">The studio follows rays of light as they leave a lamp, bounce off the set and pass through glass. That is called path tracing, and it runs on your own graphics card.</p>
+  <p>So a bigger softbox gives a softer shadow, a coloured backdrop tints the metal next to it, and glass bends what stands behind it. Try the lamps above: each one was rendered separately, and your browser adds their light together as you drag.</p></div>
+</div></section>
+
+<section id="noise"><div class="w duo">
+  <div class="shot cmp" id="cmp"><img id="noisy" src="img/n4.webp" alt="White speaker on an amber set, grainy after a few samples" width="960" height="720"><img class="clean" id="clean" src="img/d4.webp" alt="The same picture after denoising, smooth" width="960" height="720"><b id="nl">4 samples</b><b>Denoised</b></div>
+  <div><h2>Clean pictures in fewer samples</h2>
+  <p>A path-traced picture starts grainy and clears as rays add up. The denoiser reads the surface colours and shapes in the scene and removes the grain early, so you can judge the light while you are still moving it.</p>
+  <div class="seg" id="seg" role="group" aria-label="Samples per pixel"></div>
+  <label class="ctl" for="cut">Compare<input type="range" id="cut" min="0" max="100" value="50"></label></div>
+</div></section>
+
+<section id="materials"><div class="pin"><div class="stage w duo flip">
+  <div class="text"><h2>81 materials to start from</h2>
+  <p>Plastics with printed layer lines, metals, glass, stone, wood, fabric and paint. Stack texture layers, fingerprints and scratches on top, each with its own scale and strength.</p>
+  <div class="mats" id="mats" role="group" aria-label="Material on the speaker"></div></div>
+  <div class="shot" id="matbig"></div>
+</div></div></section>
+
+<section id="move"><div class="pin"><div class="stage">
+  <div class="shot"><canvas id="turn" width="1280" height="720" role="img" aria-label="Camera arc around the orange speaker on a dark set"></canvas></div>
+  <div class="w head"><h2>Move the camera, keep the shot</h2><p>Pick one of six ready-made moves or set your own keys on the timeline. Save the result as an MP4 or as separate frames.<span class="scrolls"> Scroll to run this one.</span></p></div>
+  <div class="w bar still"><button class="btn play" id="tplay" type="button">Play</button><input type="range" id="tpos" min="0" max="95" step="0.01" value="60" aria-label="Position in the camera move"></div>
+</div></div></section>
+
+<section id="setups" style="padding-bottom:clamp(40px,6vw,80px)"><div class="pin"><div class="stage"><div class="w head"><div><h2>Eight light setups, ready to shoot</h2><p style="margin-top:18px">Each one places the lamps around your product and sizes them to fit. Move, recolour or remove any of them afterwards.</p></div>
+  <div class="arrows"><button type="button" id="prev" aria-label="Previous setups"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" id="next" aria-label="Next setups"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div></div>
+  <div class="film" id="film" tabindex="0" role="group" aria-label="Light setups"></div>
+</div></div></section>
+
+<section id="grade"><div class="w">
+  <div class="head"><h2>Finish the look after the render</h2><p>The picture stays in full 32-bit light until the last step, so blown highlights come back and warmth changes without banding. Try it on this one.</p></div>
+  <div class="shot" id="gwrap" style="margin-top:36px"><canvas id="gr" width="1920" height="1200" role="img" aria-label="Orange speaker with a plant, an apple, a bowl and a vase in leafy sunlight"></canvas></div>
+  <div class="grade" id="gctl"></div>
+</div></section>
+
+<section id="files"><div class="w">
+  <h2>Works with the files you already have</h2>
+  <div class="files">
+    <div><h3>Open</h3><dl>
+      <div><dt>3MF, STL</dt><dd>Straight from your slicer or CAD program, with smooth shading repaired on import</dd></div>
+      <div><dt>GLB, GLTF</dt><dd>With their materials and textures</dd></div>
+      <div><dt>OBJ</dt><dd>With MTL and texture files dropped in together</dd></div>
+      <div><dt>HDR</dt><dd>Your own surroundings, next to six that are included</dd></div></dl></div>
+    <div><h3>Save</h3><dl>
+      <div><dt>PNG, JPEG</dt><dd>PNG in 8 or 16 bit, up to 16,384 pixels on a side if your graphics card allows it</dd></div>
+      <div><dt>OpenEXR, TIFF</dt><dd>32-bit light for Photoshop, Nuke or Resolve</dd></div>
+      <div><dt>MP4, frames</dt><dd>Camera moves as video or as numbered pictures</dd></div>
+      <div><dt>Passes</dt><dd>Ten separate layers, such as albedo, normals, depth and ID masks</dd></div></dl></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="w dl">
+  <div><h2>Download the whole program</h2>
+  <p class="lead">One zip with the studio, its source code and every library, texture and light it uses. Once unpacked it runs without an internet connection.</p>
+  <a class="btn" id="dl" href="https://github.com/gummianden/product-studio/archive/refs/heads/main.zip">Download zip, 120 MB</a>
+  <a class="btn gh" href="https://github.com/gummianden/product-studio" target="_blank" rel="noopener">View on GitHub</a>
+  <h3 style="margin-top:26px">Open source under the MIT licence</h3>
+  <p style="margin-top:6px">Use it, change it and share it, also for paid work. There is no build step: edit a file and reload. The libraries and scanned materials keep their own open licences, listed in THIRD-PARTY.md.</p></div>
+  <div class="os">
+    <div><h3>Set it up on Windows</h3><ol><li>Right-click the zip and choose Extract All.</li><li>Open the product-studio-main folder and double-click <code>Open studio.cmd</code>. If Windows shows a warning, choose More info, then Run anyway.</li><li>The studio opens in your browser. Keep the black window open while you work.</li></ol></div>
+    <div><h3>Set it up on Mac or Linux</h3><ol><li>Install Node.js or Python 3 if you have neither.</li><li>Unzip the file and open a terminal in the product-studio-main folder.</li><li>Run this, then use the studio in the browser tab that opens:<pre>sh open-studio.sh</pre></li></ol></div>
+    <div><h3>What you need</h3><p style="margin-top:0">Chrome or Edge in a current version, a graphics card with WebGL 2 and about 130 MB of disk space. A dedicated graphics card renders much faster than a built-in one.</p></div>
+  </div>
+</div></section>
+
+<section id="help"><div class="w">
+  <h2>Help</h2>
+  <ol class="first">
+    <li><h3>Choose a setup</h3><p>The start screen shows eight light setups. Pick the one closest to your picture.</p></li>
+    <li><h3>Import your model</h3><p>Drop the file on the window. It lands on the floor at its real size.</p></li>
+    <li><h3>Give it a material</h3><p>Drag a material from the list on the left onto a part of the model.</p></li>
+    <li><h3>Move the lamps</h3><p>Click a lamp and drag it. Split view (V) lets you light from one camera and look through another.</p></li>
+    <li><h3>Frame it</h3><p>Keys 1 to 6 give you hero, profile, front, top, low and detail views.</p></li>
+    <li><h3>Render and save</h3><p>Press F12, choose size, samples and format, then save.</p></li>
+  </ol>
+  <h3 class="sub">Keyboard shortcuts</h3>
+  <div class="keys" id="keys"></div>
+  <h3 class="sub">When something is not right</h3>
+  <div class="qa">
+    <div><h3>The studio does not open</h3><p>Go to http://localhost:8420 yourself. Opening index.html from the folder does not work, because browsers block its scripts there. Use the start file.</p></div>
+    <div><h3>It says the ports are in use</h3><p>Another copy is still running. Close its window and start again.</p></div>
+    <div><h3>The picture stays grainy</h3><p>Raise the samples in the render window, or switch on Denoise. Denoise needs WebGPU, which current Chrome and Edge have.</p></div>
+    <div><h3>Rendering is slow</h3><p>Press Ctrl+K and run Speed test. On a laptop, give the browser the high-performance card in Windows Settings under Display, Graphics. A smaller window also helps while you work.</p></div>
+    <div><h3>My printed model has ugly shading marks</h3><p>Import it again: the studio repairs smooth shading on import. Very coarse exports still show facets, so export with a finer resolution from CAD.</p></div>
+    <div><h3>My scene is gone</h3><p>The browser remembers the last scene for each address. Press Ctrl+S to keep it as a file you can open anywhere.</p></div>
+    <div><h3>Are my models uploaded?</h3><p>No. The studio reads them in the browser, and the downloaded version works with the network unplugged.</p></div>
+    <div><h3>May I sell pictures made with it?</h3><p>Yes. The licence puts no limits on your renders, and the included textures, props and surroundings are CC0.</p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="w"><div><b style="font-stretch:110%;font-size:1.1rem">Product studio</b><p>Every picture on this page was path traced in the studio, denoised with Open Image Denoise and toned for the web. The speaker is a made-up product.</p><p>Built on three.js, three-gpu-pathtracer, Open Image Denoise, <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a>.</p></div>
+<div class="row"><a href="#download">Download</a><a href="#help">Help</a><a href="studio/">Try it online</a></div></div></footer>
+<script src="site.js"></script>
+</body>
+</html>
