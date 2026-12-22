@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Path tracing i browseren: sådan virker det | Pathtråcer</title>
+<meta name="description" content="Hvad er path tracing, hvordan adskiller det sig fra ray tracing, hvorfor er billedet kornet i starten, og hvordan kan en hjemmeside gøre det med WebGL og WebGPU?">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/">
+<link rel="alternate" hreflang="en" href="https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/">
+<link rel="alternate" hreflang="da" href="https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/">
+<link rel="alternate" hreflang="x-default" href="https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/">
+<link rel="icon" href="../../../icon.svg?v=3" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pathtråcer">
+<meta property="og:title" content="Path tracing i browseren: sådan virker det">
+<meta property="og:description" content="Hvad er path tracing, hvordan adskiller det sig fra ray tracing, hvorfor er billedet kornet i starten, og hvordan kan en hjemmeside gøre det med WebGL og WebGPU?">
+<meta property="og:url" content="https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/">
+<meta property="og:image" content="https://gummianden.github.io/pathtraacer/img/set.jpg">
+<meta property="og:image:alt" content="Opstilling med højttaler, plante, æble, skål og vase i sollys gennem blade">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../guides/page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/#article", "headline": "Sådan virker path tracing i en browser", "description": "Hvad er path tracing, hvordan adskiller det sig fra ray tracing, hvorfor er billedet kornet i starten, og hvordan kan en hjemmeside gøre det med WebGL og WebGPU?", "image": "https://gummianden.github.io/pathtraacer/img/set.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "da", "mainEntityOfPage": "https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/", "author": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "publisher": {"@id": "https://gummianden.github.io/pathtraacer/#project"}, "about": {"@id": "https://gummianden.github.io/pathtraacer/#software"}}, {"@type": "Organization", "@id": "https://gummianden.github.io/pathtraacer/#project", "name": "Pathtråcer", "alternateName": ["Pathtraacer", "Pathtracer studio"], "url": "https://gummianden.github.io/pathtraacer/", "logo": "https://gummianden.github.io/pathtraacer/icon.svg", "sameAs": ["https://github.com/gummianden/pathtraacer"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pathtråcer", "item": "https://gummianden.github.io/pathtraacer/da/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://gummianden.github.io/pathtraacer/da/guides/"}, {"@type": "ListItem", "position": 3, "name": "Sådan virker path tracing i en browser", "item": "https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/"}]}]}</script>
+</head>
+<body>
+<header><nav class="w" aria-label="Main"><a class="brand" href="../../../da/"><img src="../../../icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a><a href="../../../da/guides/">Guides</a><a href="../../../#help">Hjælp (engelsk)</a><a href="../../../studio/">Prøv online</a><a href="../../../#download">Hent</a></nav><div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a> · <a href="../../../guides/path-tracing-in-the-browser/" lang="en" hreflang="en">In English</a></p><h1>Sådan virker path tracing i en browser</h1><p class="lead">Path tracing laver et billede ved at følge lysstråler, mens de rammer ting i en scene og kastes videre, mange gange for hver pixel, og tage gennemsnittet. Bløde skygger, spejlinger, glas og farver, der smitter af, kommer alt sammen af den ene idé. Et moderne grafikkort kan gøre det i en almindelig hjemmeside.</p><div class="row"><a class="btn" href="../../../studio/">Prøv det online</a><a class="btn line" href="../../../#download">Hent det gratis</a></div></div></header>
+<main class="w"><figure><img src="../../../img/set.jpg" width="1280" height="800" alt="Opstilling med højttaler, plante, æble, træskål og vase"><figcaption>Lavet i Pathtråcer med en lampe gennem et bladmønster og et blødt lys.</figcaption></figure>
+<h2>Det sker der for hver pixel</h2>
+<ol><li>En stråle forlader kameraet gennem pixlen og rammer en overflade.</li><li>Materialet bestemmer, hvor strålen fortsætter: Et spejl sender den én vej, mat maling sender den i en tilfældig retning, og glas lader den gå igennem.</li><li>Ved hvert sted undersøger programmet også, hvor meget lys der kommer fra lamperne.</li><li>Efter flere knæk bliver lyset undervejs til én prøve.</li><li>Pixlen er gennemsnittet af alle sine prøver.</li></ol>
+<h2>Path tracing og ray tracing</h2>
+<p>Ray tracing er den generelle teknik med at følge stråler. Path tracing er en bestemt måde at bruge den på, hvor hver stråle fortsætter i tilfældige retninger for at fange alt lyset i scenen. Spil bruger ofte kun ray tracing til spejlinger eller skygger og anslår resten.</p>
+<h2>Hvorfor billedet er kornet i starten</h2>
+<p>Hver prøve er et tilfældigt gæt, så få prøver giver et ujævnt gennemsnit. Kornet falder med kvadratroden af antallet: <strong>Fire gange så mange prøver halverer det</strong>. Derfor tager det sidste korn længst tid.</p>
+<div class="two"><figure><img src="../../../img/n4.webp" width="960" height="720" alt="Kornet billede af en hvid højttaler efter fire prøver pr. pixel" loading=lazy><figcaption>4 prøver pr. pixel, direkte fra programmet.</figcaption></figure><figure><img src="../../../img/d64.webp" width="1440" height="1080" alt="Glat billede af den samme højttaler" loading=lazy><figcaption>64 prøver pr. pixel, med kornet fjernet.</figcaption></figure></div>
+<h2>Hvad en denoiser gør</h2>
+<p>En denoiser er et neuralt netværk, der er trænet til at fjerne korn. Det får også overfladernes farver og retninger at vide, så det kan kende forskel på korn og rigtige detaljer. Pathtråcer bruger Open Image Denoise, som kører på WebGPU.</p>
+<h2>Sådan kan en hjemmeside gøre det</h2>
+<ul><li><strong>WebGL 2</strong> kører beregningen på grafikkortet gennem biblioteket three-gpu-pathtracer, som har åben kildekode.</li><li><strong>En BVH</strong> sorterer trekanterne i kasser, så hver stråle kun skal undersøge nogle få af dem i stedet for millioner.</li><li><strong>WebGPU</strong> kører denoiseren.</li></ul>
+<p>Intet bliver sendt til en server. Filerne bliver på din computer, og en hentet kopi virker uden internet.</p>
+<h2>Det bestemmer farten</h2>
+<ul><li>Grafikkortet betyder mest. Et separat kort er langt hurtigere end et indbygget.</li><li>Dobbelt bredde og højde giver fire gange så meget arbejde.</li><li>Glas kræver flere knæk end plast.</li></ul><h2>Prøv med din egen model</h2><p>Åbn programmet i Chrome eller Edge, og træk en fil ind. Du skal hverken have en konto eller betale noget.</p><div class="row"><a class="btn" href="../../../studio/">Prøv det online</a><a class="btn line" href="../../../#download">Hent det gratis</a></div><h2>Flere guides</h2><ul><li><a href="../../../da/guides/lav-stl-3mf-til-produktbillede/">Lav din STL- eller 3MF-fil til et produktbillede</a></li><li><a href="../../../da/guides/gratis-alternativ-til-keyshot/">Et gratis alternativ til KeyShot</a></li><li><a href="../../../da/guides/lysopsaetninger-til-produktfoto/">Otte lysopsætninger til produktfoto på det samme produkt</a></li></ul></main>
+<footer><div class="w"><p>Gratis 3D-rendering af produkter i din browser, med åben kildekode.</p><div><a href="../../../">Pathtråcer</a><a href="https://github.com/gummianden/pathtraacer">GitHub</a></div></div></footer>
+</body>
+</html>

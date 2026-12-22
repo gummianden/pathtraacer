@@ -1,5 +1,7 @@
 """Writes the guide pages, the Danish page, sitemap.xml and llms.txt. Run from the website folder: python3 _build/build.py"""
-import json, os, re, html
+import json, os, re, html, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
+import da
 B = 'https://gummianden.github.io/pathtraacer/'
 DATE = '2026-12-22'
 ORG = {'@type': 'Organization', '@id': B + '#project', 'name': 'Pathtråcer', 'alternateName': ['Pathtraacer', 'Pathtracer studio'], 'url': B, 'logo': B + 'icon.svg', 'sameAs': ['https://github.com/gummianden/pathtraacer']}
@@ -107,17 +109,24 @@ G.append(dict(slug='path-tracing-in-the-browser', title='Path tracing in the bro
 <h2>What limits the speed</h2>
 <ul><li>The graphics card matters most. A dedicated card is far faster than a built-in one.</li><li>Twice the width and height means four times the work.</li><li>Glass needs more bounces than plastic.</li></ul>'''))
 
-def page(g):
-    u = f"{B}guides/{g['slug']}/"
+DA = da.guides(fig, None)
+EN = {g['slug']: g for g in G}
+TXT = {'en': dict(guides='Guides', try_='Try it online', get='Download it free', own='Try it on your own model', ownp='Open the studio in Chrome or Edge and drop in a file. There is no account and nothing to pay.', more='More guides', other='På dansk'),
+       'da': dict(guides='Guides', try_='Prøv det online', get='Hent det gratis', own='Prøv med din egen model', ownp='Åbn programmet i Chrome eller Edge, og træk en fil ind. Du skal hverken have en konto eller betale noget.', more='Flere guides', other='In English')}
+def url(k, l): return f"{B}guides/{k}/" if l == 'en' else f"{B}da/guides/{DA[k]['slug']}/"
+def pair(en, dk): return f'\n<link rel="alternate" hreflang="en" href="{en}">\n<link rel="alternate" hreflang="da" href="{dk}">\n<link rel="alternate" hreflang="x-default" href="{en}">'
+def page(k, l):
+    g = EN[k] if l == 'en' else {**DA[k], 'img': EN[k]['img']}; u = url(k, l); t = TXT[l]; up = '../../' if l == 'en' else '../../../'; home = B if l == 'en' else B + 'da/'; o = 'da' if l == 'en' else 'en'
     ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'TechArticle', '@id': u + '#article', 'headline': g['h1'], 'description': g['desc'], 'image': B + 'img/' + g['img'], 'datePublished': DATE, 'dateModified': DATE, 'inLanguage': 'en', 'mainEntityOfPage': u, 'author': {'@id': B + '#project'}, 'publisher': {'@id': B + '#project'}, 'about': {'@id': B + '#software'}},
-        ORG, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Pathtråcer', 'item': B}, {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': B + 'guides/'}, {'@type': 'ListItem', 'position': 3, 'name': g['h1'], 'item': u}]}]}
-    more = ''.join(f'<li><a href="../{o["slug"]}/">{o["h1"]}</a></li>' for o in G if o is not g)
-    return shell(u, g['title'], g['desc'], g['img'], g['alt'], ld, '../../', f'''<div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a></p><h1>{g['h1']}</h1><p class="lead">{g['lead']}</p>{CTA}</div>''',
-        f'''{g['body']}<h2>Try it on your own model</h2><p>Open the studio in Chrome or Edge and drop in a file. There is no account and nothing to pay.</p>{CTA}<h2>More guides</h2><ul>{more}</ul>''')
+        {'@type': 'TechArticle', '@id': u + '#article', 'headline': g['h1'], 'description': g['desc'], 'image': B + 'img/' + g['img'], 'datePublished': DATE, 'dateModified': DATE, 'inLanguage': l, 'mainEntityOfPage': u, 'author': {'@id': B + '#project'}, 'publisher': {'@id': B + '#project'}, 'about': {'@id': B + '#software'}},
+        ORG, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Pathtråcer', 'item': home}, {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': home + 'guides/'}, {'@type': 'ListItem', 'position': 3, 'name': g['h1'], 'item': u}]}]}
+    cta = f'<div class="row"><a class="btn" href="{up}studio/">{t["try_"]}</a><a class="btn line" href="{up}#download">{t["get"]}</a></div>'
+    more = ''.join(f'<li><a href="{url(x, l).replace(B, up)}">{(EN if l == "en" else DA)[x]["h1"]}</a></li>' for x in EN if x != k)
+    return shell(u, g['title'], g['desc'], g['img'], g['alt'], ld, up, f'''<div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a> · <a href="{url(k, o).replace(B, up)}" lang="{o}" hreflang="{o}">{t["other"]}</a></p><h1>{g['h1']}</h1><p class="lead">{g['lead']}</p>{cta}</div>''',
+        f'''{g['body']}<h2>{t["own"]}</h2><p>{t["ownp"]}</p>{cta}<h2>{t["more"]}</h2><ul>{more}</ul>''', l, pair(url(k, 'en'), url(k, 'da')))
 
 def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='article'):
-    nav = ('<a href="%sguides/">Guides</a><a href="%s#help">Help</a><a href="%sstudio/">Try it online</a><a href="%s#download">Download</a>' if lang == 'en' else '<a href="%sguides/">Guides (engelsk)</a><a href="%s#help">Hjælp (engelsk)</a><a href="%sstudio/">Prøv online</a><a href="%s#download">Hent</a>') % (up, up, up, up)
+    nav = ('<a href="%sguides/">Guides</a><a href="%s#help">Help</a><a href="%sstudio/">Try it online</a><a href="%s#download">Download</a>' if lang == 'en' else '<a href="%sda/guides/">Guides</a><a href="%s#help">Hjælp (engelsk)</a><a href="%sstudio/">Prøv online</a><a href="%s#download">Hent</a>') % (up, up, up, up)
     foot = 'Free and open source product rendering in your browser.' if lang == 'en' else 'Gratis 3D-rendering af produkter i din browser, med åben kildekode.'
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -142,7 +151,7 @@ def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
-<header><nav class="w" aria-label="Main"><a class="brand" href="{up}"><img src="{up}icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a>{nav}</nav>{top}</header>
+<header><nav class="w" aria-label="Main"><a class="brand" href="{up}{"da/" if lang == "da" else ""}"><img src="{up}icon.svg?v=3" alt="" width="34" height="34">Pathtråcer</a>{nav}</nav>{top}</header>
 <main class="w">{main}</main>
 <footer><div class="w"><p>{foot}</p><div><a href="{up}">Pathtråcer</a><a href="https://github.com/gummianden/pathtraacer">GitHub</a></div></div></footer>
 </body>
@@ -152,11 +161,14 @@ def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='
 def write(p, s):
     os.makedirs(os.path.dirname(p) or '.', exist_ok=True); open(p, 'w', encoding='utf8').write(s); print(p, len(s), 'words', len(re.sub('<[^>]+>', ' ', s.split('<body>')[-1]).split()))
 
-for g in G: write(f"guides/{g['slug']}/index.html", page(g))
-d = 'Guides to rendering product pictures: STL and 3MF files, lighting setups, path tracing, and how the free tools compare.'
-write('guides/index.html', shell(B + 'guides/', 'Product rendering guides', d, 'set.jpg', 'Still life rendered in Pathtråcer', {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'CollectionPage', 'name': 'Product rendering guides', 'url': B + 'guides/', 'description': d, 'hasPart': [{'@type': 'TechArticle', 'headline': g['h1'], 'url': f"{B}guides/{g['slug']}/"} for g in G]}, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Pathtråcer', 'item': B}, {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': B + 'guides/'}]}]}, '../',
-    '<div class="w top"><p class="crumb"><a href="../">Pathtråcer</a></p><h1>Guides to product rendering</h1><p class="lead">Short, practical guides to making realistic product pictures from 3D models. Every picture is rendered in Pathtråcer.</p></div>',
-    '<div class="list">' + ''.join(f'<div><img src="../img/{g["img"]}" alt="{g["alt"]}" width="1200" height="900"><h2><a href="{g["slug"]}/">{g["h1"]}</a></h2><p>{g["desc"]}</p></div>' for g in G) + '</div>', typ='website'))
+for k in EN:
+    for l in ('en', 'da'): write(url(k, l).replace(B, '') + 'index.html', page(k, l))
+for l, up, title, h1, d, lead in (('en', '../', 'Product rendering guides', 'Guides to product rendering', 'Guides to rendering product pictures: STL and 3MF files, lighting setups, path tracing, and how the free tools compare.', 'Short, practical guides to making realistic product pictures from 3D models. Every picture is rendered in Pathtråcer.'),
+    ('da', '../../', 'Guides til 3D-rendering af produktbilleder', 'Guides til produktbilleder i 3D', 'Danske guides til 3D-rendering af produktbilleder: STL- og 3MF-filer, lysopsætninger, path tracing og sammenligning af gratis programmer.', 'Korte, praktiske guides til at lave realistiske produktbilleder af 3D-modeller. Alle billeder er renderet i Pathtråcer.')):
+    P = EN if l == 'en' else DA; home = B if l == 'en' else B + 'da/'; o = 'da' if l == 'en' else 'en'
+    write(home.replace(B, '') + 'guides/index.html', shell(home + 'guides/', title, d, 'set.jpg', EN['path-tracing-in-the-browser']['alt'] if l == 'en' else DA['path-tracing-in-the-browser']['alt'], {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'CollectionPage', 'name': title, 'url': home + 'guides/', 'description': d, 'inLanguage': l, 'hasPart': [{'@type': 'TechArticle', 'headline': P[k]['h1'], 'url': url(k, l)} for k in EN]}, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Pathtråcer', 'item': home}, {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': home + 'guides/'}]}]}, up,
+        f'<div class="w top"><p class="crumb"><a href="../">Pathtråcer</a> · <a href="{up}{"da/" if l == "en" else ""}guides/" lang="{o}" hreflang="{o}">{TXT[l]["other"]}</a></p><h1>{h1}</h1><p class="lead">{lead}</p></div>',
+        '<div class="list">' + ''.join(f'<div><img src="{up}img/{EN[k]["img"]}" alt="{P[k]["alt"]}" width="1200" height="900"><h2><a href="{P[k]["slug"]}/">{P[k]["h1"]}</a></h2><p>{P[k]["desc"]}</p></div>' for k in EN) + '</div>', l, pair(B + 'guides/', B + 'da/guides/'), 'website'))
 
 ALT = f'\n<link rel="alternate" hreflang="en" href="{B}">\n<link rel="alternate" hreflang="da" href="{B}da/">\n<link rel="alternate" hreflang="x-default" href="{B}">'
 QA = [('Er Pathtråcer gratis?', 'Ja. Programmet har åben kildekode under MIT-licensen. Du må også bruge det til betalt arbejde og sælge dine billeder.'),
@@ -170,9 +182,9 @@ write('da/index.html', shell(B + 'da/', 'Gratis 3D-rendering af produktbilleder 
 <h2>Sådan laver du et produktbillede</h2><ol><li>Vælg en af de otte lysopsætninger på startskærmen.</li><li>Træk din fil ind i vinduet. Modellen lander på gulvet i sin rigtige størrelse.</li><li>Træk et materiale fra listen over på modellen.</li><li>Flyt lamperne, og find en god vinkel med tasterne 1 til 6.</li><li>Tryk F12, vælg størrelse og format, og gem billedet.</li></ol><p>Selve programmet er på engelsk.</p>
 <h2>Godt til 3D-print</h2><p>Pathtråcer åbner STL og 3MF direkte fra din slicer og har færdige PLA- og PETG-materialer, også med synlige printlag. Du kan altså vise produktet frem, før du har printet det.</p>
 <h2>Det kan du gemme</h2><p>PNG i 8 eller 16 bit, JPEG, OpenEXR og TIFF i 32 bit, MP4-video af kamerabevægelser og ti separate lag til efterbehandling.</p>
-<h2>Spørgsmål og svar</h2>''' + ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in QA), 'da', ALT, 'website'))
+<h2>Spørgsmål og svar</h2>''' + ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in QA) + '<h2>Guides på dansk</h2><ul>' + ''.join(f'<li><a href="guides/{DA[k]["slug"]}/">{DA[k]["h1"]}</a></li>' for k in EN) + '</ul>', 'da', ALT, 'website'))
 
-urls = [('', ['hero.jpg', 'set.jpg']), ('studio/', []), ('guides/', [])] + [(f"guides/{g['slug']}/", sorted(set(re.findall(r'img/([\w.-]+)"', g['body'])))) for g in G] + [('da/', ['hero.jpg'])]
+urls = [('', ['hero.jpg', 'set.jpg']), ('studio/', []), ('guides/', [])] + [(f"guides/{g['slug']}/", sorted(set(re.findall(r'img/([\w.-]+)"', g['body'])))) for g in G] + [('da/', ['hero.jpg']), ('da/guides/', [])] + [(url(k, 'da').replace(B, ''), []) for k in EN]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + ''.join(f'<url><loc>{B}{u}</loc><lastmod>{DATE}</lastmod>' + ''.join(f'<image:image><image:loc>{B}img/{i}</image:loc></image:image>' for i in im) + '</url>\n' for u, im in urls) + '</urlset>\n')
 write('llms.txt', f'''# Pathtråcer
 
@@ -193,4 +205,4 @@ write('llms.txt', f'''# Pathtråcer
 
 ## Guides
 
-''' + ''.join(f"- [{g['h1']}]({B}guides/{g['slug']}/): {g['desc']}\n" for g in G))
+''' + ''.join(f"- [{g['h1']}]({B}guides/{g['slug']}/): {g['desc']}\n" for g in G) + '\n## Guides in Danish\n\n' + ''.join(f"- [{DA[k]['h1']}]({url(k, 'da')}): {DA[k]['desc']}\n" for k in EN))

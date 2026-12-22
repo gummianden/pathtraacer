@@ -21,3 +21,10 @@
 - [A free alternative to KeyShot for product pictures](https://gummianden.github.io/pathtraacer/guides/free-keyshot-alternative/): How Pathtråcer, a free and open source product renderer in the browser, compares with KeyShot and Blender: price, formats, rendering, and when to choose which.
 - [Eight product lighting setups, on the same product](https://gummianden.github.io/pathtraacer/guides/product-lighting-setups/): See eight product photography lighting setups on the same object: softbox, high key, low key, edge light, window light, gels and flat lay. Lamp positions and when to use each.
 - [How path tracing works in a browser](https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/): What path tracing is, how it differs from ray tracing, why pictures start grainy, what a denoiser does, and how a web page can do it with WebGL and WebGPU.
+
+## Guides in Danish
+
+- [Lav din STL- eller 3MF-fil til et produktbillede](https://gummianden.github.io/pathtraacer/da/guides/lav-stl-3mf-til-produktbillede/): Lav realistiske billeder af et 3D-print, før du printer det. Åbn en STL eller 3MF i browseren, vælg materiale og lys, og gem billedet. Gratis og uden upload.
+- [Et gratis alternativ til KeyShot](https://gummianden.github.io/pathtraacer/da/guides/gratis-alternativ-til-keyshot/): Se, hvordan Pathtråcer, et gratis program til produktbilleder i browseren, klarer sig mod KeyShot og Blender: pris, filformater, rendering og hvornår du skal vælge hvad.
+- [Otte lysopsætninger til produktfoto på det samme produkt](https://gummianden.github.io/pathtraacer/da/guides/lysopsaetninger-til-produktfoto/): Se otte lysopsætninger til produktfoto på det samme produkt: softbox, lyst, mørkt, kantlys, vindueslys, farvet lys og set ovenfra. Med lampernes placering og brug.
+- [Sådan virker path tracing i en browser](https://gummianden.github.io/pathtraacer/da/guides/path-tracing-i-browseren/): Hvad er path tracing, hvordan adskiller det sig fra ray tracing, hvorfor er billedet kornet i starten, og hvordan kan en hjemmeside gøre det med WebGL og WebGPU?
