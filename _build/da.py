@@ -41,6 +41,7 @@ def guides(fig, cta):
      desc='Se, hvordan Pathtråcer, et gratis program til produktbilleder i browseren, klarer sig mod KeyShot og Blender: pris, filformater, rendering og hvornår du skal vælge hvad.', alt='Højttaler med rene lyskanter på grå baggrund',
      lead='Pathtråcer er et gratis program med åben kildekode, der laver produktbilleder i browseren. Det dækker det vigtigste, folk bruger KeyShot til: åbne en model, trække materialer på, sætte lys og rendere et realistisk billede. Det åbner ikke CAD-filer direkte, så KeyShot er stadig bedst til store CAD-modeller.',
      body=f('s3.webp', 1200, 900, 'Højttaler med skarpe lyskanter i begge sider', 'Lysopsætningen Edge highlights, renderet i Pathtråcer.', lazy=False) + '''
+<h2>Sådan ser det ud</h2><p>Materialer til venstre, scenen i midten og indstillinger til højre. Billedet bliver path traced, mens du arbejder.</p>''' + f('app-work.webp', 2400, 1500, 'Pathtråcers vindue med højttaler, plante, vase og æble') + '''
 <h2>De tre side om side</h2>
 <div class="tab"><table><thead><tr><th>&nbsp;</th><th>Pathtråcer</th><th>KeyShot</th><th>Blender</th></tr></thead><tbody>
 <tr><th>Pris</th><td>Gratis</td><td>Betalt licens</td><td>Gratis</td></tr>

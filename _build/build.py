@@ -53,6 +53,7 @@ G.append(dict(slug='free-keyshot-alternative', title='Free KeyShot alternative i
  desc='How Pathtråcer, a free and open source product renderer in the browser, compares with KeyShot and Blender: price, formats, rendering, and when to choose which.', img='s3.webp', alt='Speaker with clean edge highlights on a grey set',
  lead='Pathtråcer is a free, open source product renderer that runs in the browser. It covers the core of what people use KeyShot for: import a model, drag on materials, light it and render a realistic picture. It does not open native CAD files, so KeyShot is still the better choice for large CAD assemblies.',
  body=fig('s3.webp', 1200, 900, 'Speaker with crisp highlights along both edges', 'The Edge highlights setup, rendered in Pathtråcer.', lazy=False) + '''
+<h2>What it looks like</h2><p>Materials on the left, the set in the middle and settings on the right. The picture is path traced while you work.</p>''' + fig('app-work.webp', 2400, 1500, 'The Pathtråcer window with a speaker, plant, vase and apple') + '''
 <h2>The three side by side</h2>
 <div class="tab"><table><thead><tr><th>&nbsp;</th><th>Pathtråcer</th><th>KeyShot</th><th>Blender</th></tr></thead><tbody>
 <tr><th>Price</th><td>Free</td><td>Paid licence</td><td>Free</td></tr>
