@@ -25,7 +25,7 @@ const fallback = (canvas, src) => load(src).then(i => { canvas.width = i.width; 
 // ---- hero: four lamps
 const LAMPS = [['key', 'Softbox', .36, '#ffffff'], ['rim', 'Strip light', .5, '#ffffff'], ['window', 'Window', .56, '#ffe2bd'], ['env', 'Room light', .42, '#ffffff']];
 const lamps = LAMPS.map(([id, name, v, color]) => ({ id, name, v, color, home: v }));
-const host = $('#lamps'); host.append(el('p', { className: 'tip', textContent: 'Drag to dim a light. Click a circle to change its colour.' })); let drawMix = () => {}, seqId = 0;
+const host = $('#lamps'); host.append(el('p', { className: 'tip', textContent: 'Drag to dim a light. Click a circle to change its colour.' })); let drawMix = () => {}, seqId = 0, touched = false; host.addEventListener('pointerdown', () => { touched = true; });
 for (const l of lamps) {
   const c = el('input', { type: 'color', value: l.color, id: 'c-' + l.id }), r = el('input', { type: 'range', min: 0, max: 100, value: l.v * 100, id: 'l-' + l.id });
   c.title = 'Change the colour of the ' + l.name.toLowerCase(); c.setAttribute('aria-label', l.name + ' colour');
@@ -59,7 +59,8 @@ fetch('img/scale.json').then(r => r.json()).then(async scale => {
     let raf = 0; drawMix = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const u = { wide: innerWidth > 900 ? 1 : 0 }; lamps.forEach((l, i) => { const g = l.v ** 2 * 2.6 * scale['hero-' + l.id]; u['c' + i] = lin(l.color).map(c => c * g); }); draw(u); }); };
     const fit = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.min(2400, Math.round(mix.clientWidth * d)), h = Math.round(w * mix.clientHeight / mix.clientWidth); if (mix.width !== w || mix.height !== h) { mix.width = w; mix.height = h; } drawMix(); };
     const ro = new ResizeObserver(fit); ro.observe(mix); fit();
-    if (!still.matches) setTimeout(playSeq, 900);
+    // the lamps come up by themselves on every visit, as soon as the picture is on screen
+    const io = new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) return; io.disconnect(); setTimeout(() => { if (!seqId && !touched) playSeq(); }, 500); }, { threshold: .3 }); io.observe(mix);
   } catch (e) { fallback(mix, 'img/hero.jpg'); }
 
   // ---- grade
@@ -87,7 +88,7 @@ const wide = matchMedia('(min-width:901px) and (min-height:600px)'), matPin = ()
 MATS.forEach((name, i) => {
   const im = el('img', { src: `img/m${i}.webp`, alt: `Ribbed speaker in ${name.toLowerCase()}`, width: 800, height: 800, className: i === 3 ? 'on' : '' }); if (i !== 3) im.setAttribute('aria-hidden', 'true'); $('#matbig').append(im);
   const b = el('button', { type: 'button' }, el('img', { src: `img/m${i}s.webp`, alt: '', width: 240, height: 240 }), name); b.setAttribute('aria-pressed', i === 3);
-  b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), t = r.getBoundingClientRect().top + scrollY; scrollTo({ top: t + (r.offsetHeight - innerHeight) * i / 5, behavior: 'smooth' }); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
+  b.addEventListener('click', () => { if (matPin()) { const r = $('#materials .pin'), st = r.firstElementChild, t = r.getBoundingClientRect().top + scrollY - (innerHeight - st.offsetHeight) / 2; scrollTo({ top: t + (r.offsetHeight - st.offsetHeight) * i / 5, behavior: still.matches ? 'auto' : 'smooth' }); return; } [...$('#matbig').children].forEach((c, k) => { c.classList.toggle('on', k === i); k === i ? c.removeAttribute('aria-hidden') : c.setAttribute('aria-hidden', 'true'); }); [...$('#mats').children].forEach(c => c.setAttribute('aria-pressed', c === b)); }); $('#mats').append(b);
 });
 
 // ---- camera move: real frames, played there and back
@@ -110,22 +111,21 @@ const slide = d => glide ? scrollBy({ top: d * (film.firstChild.offsetWidth + 16
 // ---- scroll: one loop eases every scroll-driven part towards where the page is
 if (dyn) {
   const clamp = x => Math.min(1, Math.max(0, x)), soft = x => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const through = e => { const r = e.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };          // 0 when pinned, 1 when released
+  const through = p => { const st = p.firstElementChild, r = p.getBoundingClientRect(); return clamp((innerHeight - st.offsetHeight) / 2 / (r.height - st.offsetHeight) - r.top / (r.height - st.offsetHeight)); };  // 0 when the stage sticks, 1 when it lets go
   const pass = e => { const r = e.getBoundingClientRect(); return clamp((innerHeight - r.top) / (innerHeight + r.height)); };  // 0 when it enters below, 1 when it has left above
-  const matP = $('#materials .pin'), moveP = $('#move .pin'), setP = $('#setups .pin'), wrap = $('#gwrap'), mix = $('#mix'), imgs = [...$('#matbig').children], mbtn = [...$('#mats').children], figs = [...film.children];
+  const matP = $('#materials .pin'), setP = $('#setups .pin'), wrap = $('#gwrap'), mix = $('#mix'), imgs = [...$('#matbig').children], mbtn = [...$('#mats').children], figs = [...film.children];
   let touched = false; cmp.addEventListener('pointerdown', () => { touched = true; }); cut.addEventListener('input', () => { touched = true; });
   const parts = [
     [() => clamp(scrollY / $('#top').offsetHeight), v => { mix.style.transform = wide.matches && !still.matches ? `translateY(${v * 22}%) scale(${1 + v * .16})` : ''; }],
     [() => pass(cmp), v => { if (!touched) setCut(88 - 76 * soft((v - .18) / .55)); cmp.style.transform = wide.matches && !still.matches ? `translateY(${(.5 - v) * 90}px)` : ''; }],
     [() => through(matP), v => { if (!wide.matches) { imgs.forEach(m => { m.style.clipPath = ''; }); return; } const x = v * 5, on = Math.round(x); imgs.forEach((m, k) => { const f = k ? soft((x - k + 1 - .22) / .56) : 1; m.style.clipPath = `inset(0 0 ${(1 - f) * 100}%)`; k === on ? m.removeAttribute('aria-hidden') : m.setAttribute('aria-hidden', 'true'); }); mbtn.forEach((b, k) => b.setAttribute('aria-pressed', k === on)); }],
-    [() => through(moveP), v => setT(v * (N - 1))],
-    [() => clamp(1 - moveP.getBoundingClientRect().top / innerHeight), v => { $('#move .shot').style.setProperty('--fs', still.matches ? 1 : .72 + .28 * soft(v)); }],
+    [() => { const r = tc.getBoundingClientRect(); return clamp((.86 - (r.top + r.height / 2) / innerHeight) / .72); }, v => setT(v * (N - 1))],
     [() => through(setP), v => { if (!glide) return; film.scrollLeft = v * (film.scrollWidth - film.clientWidth); figs.forEach(f => { const r = f.getBoundingClientRect(); f.style.setProperty('--ox', ((r.left + r.width / 2) / innerWidth - .5) * 60 + '%'); }); }],
     [() => pass(wrap), v => { const o = still.matches ? 0 : 1 - soft(v / .42); wrap.style.setProperty('--gi', o * wrap.offsetWidth * .16 + 'px'); wrap.style.setProperty('--gr', o * 28 + 'px'); }],
   ].map(([read, draw]) => ({ read, draw, at: null }));
   let raf = 0; const tick = () => { raf = 0; let busy = false; for (const p of parts) { const to = p.read(); if (p.at === null) p.at = to; else { const d = to - p.at; if (!d) continue; p.at = still.matches || Math.abs(d) < .0004 ? to : p.at + d * .16; busy ||= p.at !== to; } p.draw(p.at); } if (busy) raf = requestAnimationFrame(tick); };
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const fit = () => { glide = wide.matches; pace = Math.min(.6, innerHeight * .9 / Math.max(1, film.scrollWidth - film.clientWidth)); setP.style.height = glide ? (film.scrollWidth - film.clientWidth) * pace + innerHeight + 'px' : ''; parts.forEach(p => { p.at = null; }); kick(); };
+  const fit = () => { glide = wide.matches; pace = Math.min(.6, innerHeight * .9 / Math.max(1, film.scrollWidth - film.clientWidth)); for (const [p, travel] of [[matP, innerHeight * 1.5], [setP, (film.scrollWidth - film.clientWidth) * pace]]) { const st = p.firstElementChild; p.style.height = glide ? st.offsetHeight + travel + 'px' : ''; st.style.top = glide ? (innerHeight - st.offsetHeight) / 2 + 'px' : ''; } parts.forEach(p => { p.at = null; }); kick(); };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', fit); document.fonts?.ready.then(fit); fit();
 }
 
