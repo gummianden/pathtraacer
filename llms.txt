@@ -3,10 +3,14 @@
 > Pathtråcer (also written Pathtraacer) is a free, open source (MIT) product photography studio for 3D models. It path traces realistic product pictures in Chrome or Edge on the user's own graphics card. Models are not uploaded, and a downloaded copy works offline.
 
 - Opens: 3MF, STL, GLB, GLTF, OBJ (with MTL and textures), HDR environments. Does not open STEP, native CAD files or FBX.
-- Saves: PNG (8 or 16 bit), JPEG, OpenEXR and TIFF (32 bit), MP4 or numbered frames, and ten passes such as albedo, normals, depth and ID masks.
+- Saves: PNG (8 or 16 bit, optionally with a transparent background), JPEG, OpenEXR and TIFF (32 bit), MP4 or numbered frames, and ten passes such as albedo, normals, depth and ID masks.
 - Includes: 81 materials, eight light setups, six camera moves, texture layers, fingerprints and scratches, a denoiser.
 - Needs: a current Chrome or Edge and a graphics card with WebGL 2. The denoiser needs WebGPU.
 - Price: free, also for paid work. No account.
+- For: people who need realistic product pictures from 3D models, for example of 3D printed products before printing them.
+- Compared with KeyShot: free and open source and runs in the browser, but does not open native CAD files.
+- Compared with Blender: made for product pictures, with ready-made light setups and materials. It is not a modelling program.
+- Last updated: 2026-12-22
 
 ## Pages
 

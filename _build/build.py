@@ -1,9 +1,11 @@
-"""Writes the guide pages, the Danish page, sitemap.xml and llms.txt. Run from the website folder: python3 _build/build.py"""
+"""Writes the guide pages, the Danish page, sitemap.xml and llms.txt, and adds the search engine tags to the studio. Run from the website folder: python3 _build/build.py"""
 import json, os, re, html, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import da
 B = 'https://gummianden.github.io/pathtraacer/'
 DATE = '2026-12-22'
+UPDATED = {'en': 'Updated 22 December 2026', 'da': 'Opdateret 22. december 2026'}  # change together with DATE
+SIZES = {'hero.jpg': (1600, 900), 'set.jpg': (1280, 800), 'm0.webp': (1200, 1200), 's0.webp': (1200, 900), 's3.webp': (1200, 900)}
 ORG = {'@type': 'Organization', '@id': B + '#project', 'name': 'Pathtråcer', 'alternateName': ['Pathtraacer', 'Pathtracer studio'], 'url': B, 'logo': B + 'icon.svg', 'sameAs': ['https://github.com/gummianden/pathtraacer']}
 
 def fig(src, w, h, alt, cap='', up='../../', lazy=True):
@@ -62,7 +64,7 @@ G.append(dict(slug='free-keyshot-alternative', title='Free KeyShot alternative i
 <tr><th>Made for</th><td>Product pictures</td><td>Product pictures</td><td>All kinds of 3D work, including modelling and animation</td></tr>
 <tr><th>Rendering</th><td>Path tracing on the graphics card</td><td>Ray tracing on processor or graphics card</td><td>Path tracing with Cycles, on processor or graphics card</td></tr>
 <tr><th>Opens</th><td>3MF, STL, GLB, GLTF, OBJ</td><td>Many formats, including native CAD files</td><td>Many mesh formats</td></tr>
-<tr><th>Saves</th><td>PNG, JPEG, OpenEXR, TIFF, MP4 and separate passes</td><td>Stills, animations and passes</td><td>Stills, animations and passes</td></tr>
+<tr><th>Saves</th><td>PNG (also transparent), JPEG, OpenEXR, TIFF, MP4 and separate passes</td><td>Stills, animations and passes</td><td>Stills, animations and passes</td></tr>
 </tbody></table></div>
 <h2>Choose Pathtråcer if</h2>
 <ul><li>You need product pictures now and then, and a yearly licence is hard to justify.</li><li>Your models are 3MF, STL, GLB or OBJ files.</li><li>You want ready-made studio lighting instead of building a scene from nothing.</li><li>You cannot install programs, or you do not want to upload your models to a service.</li></ul>
@@ -123,7 +125,7 @@ def page(k, l):
         ORG, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Pathtråcer', 'item': home}, {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': home + 'guides/'}, {'@type': 'ListItem', 'position': 3, 'name': g['h1'], 'item': u}]}]}
     cta = f'<div class="row"><a class="btn" href="{up}studio/">{t["try_"]}</a><a class="btn line" href="{up}#download">{t["get"]}</a></div>'
     more = ''.join(f'<li><a href="{url(x, l).replace(B, up)}">{(EN if l == "en" else DA)[x]["h1"]}</a></li>' for x in EN if x != k)
-    return shell(u, g['title'], g['desc'], g['img'], g['alt'], ld, up, f'''<div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a> · <a href="{url(k, o).replace(B, up)}" lang="{o}" hreflang="{o}">{t["other"]}</a></p><h1>{g['h1']}</h1><p class="lead">{g['lead']}</p>{cta}</div>''',
+    return shell(u, g['title'], g['desc'], g['img'], g['alt'], ld, up, f'''<div class="w top"><p class="crumb"><a href="../../">Pathtråcer</a> / <a href="../">Guides</a> · <a href="{url(k, o).replace(B, up)}" lang="{o}" hreflang="{o}">{t["other"]}</a> · <time datetime="{DATE}">{UPDATED[l]}</time></p><h1>{g['h1']}</h1><p class="lead">{g['lead']}</p>{cta}</div>''',
         f'''{g['body']}<h2>{t["own"]}</h2><p>{t["ownp"]}</p>{cta}<h2>{t["more"]}</h2><ul>{more}</ul>''', l, pair(url(k, 'en'), url(k, 'da')))
 
 def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='article'):
@@ -145,6 +147,8 @@ def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{u}">
 <meta property="og:image" content="{B}img/{img}">
+<meta property="og:image:width" content="{SIZES[img][0]}">
+<meta property="og:image:height" content="{SIZES[img][1]}">
 <meta property="og:image:alt" content="{html.escape(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{up}fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -161,7 +165,7 @@ def shell(u, title, desc, img, alt, ld, up, top, main, lang='en', alts='', typ='
 '''
 
 def write(p, s):
-    os.makedirs(os.path.dirname(p) or '.', exist_ok=True); open(p, 'w', encoding='utf8').write(s); print(p, len(s), 'words', len(re.sub('<[^>]+>', ' ', s.split('<body>')[-1]).split()))
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True); open(p, 'w', encoding='utf8', newline='\n').write(s); print(p, len(s), 'words', len(re.sub('<[^>]+>', ' ', s.split('<body>')[-1]).split()))
 
 for k in EN:
     for l in ('en', 'da'): write(url(k, l).replace(B, '') + 'index.html', page(k, l))
@@ -176,27 +180,35 @@ ALT = f'\n<link rel="alternate" hreflang="en" href="{B}">\n<link rel="alternate"
 QA = [('Er Pathtråcer gratis?', 'Ja. Programmet har åben kildekode under MIT-licensen. Du må også bruge det til betalt arbejde og sælge dine billeder.'),
  ('Hvilke filer kan det åbne?', '3MF, STL, GLB, GLTF og OBJ. Det åbner ikke STEP eller andre CAD-filer, så dem skal du først eksportere til 3MF eller STL.'),
  ('Bliver mine modeller uploadet?', 'Nej. De bliver læst i din browser. Den hentede version virker helt uden internet.'),
- ('Hvad kræver det?', 'En aktuel version af Chrome eller Edge og et grafikkort med WebGL 2. Et separat grafikkort er meget hurtigere end et indbygget.')]
+ ('Hvad kræver det?', 'En aktuel version af Chrome eller Edge og et grafikkort med WebGL 2. Et separat grafikkort er meget hurtigere end et indbygget.'),
+ ('Hvem er det til?', 'Alle, der skal bruge realistiske produktbilleder af 3D-modeller, for eksempel dig, der designer eller sælger 3D-print og vil vise produktet frem, før det er printet.'),
+ ('Er det et alternativ til KeyShot?', 'Ja, til billeder af 3MF-, STL-, GLB- og OBJ-modeller. Det åbner ikke CAD-filer direkte.'),
+ ('Hvad er forskellen på Pathtråcer og Blender?', 'Blender er et gratis program til alt inden for 3D, også modellering og animation. Pathtråcer er lavet til produktbilleder: Det kører i browseren og har færdige lysopsætninger og materialer, men du kan ikke modellere i det.'),
+ ('Kan jeg få en gennemsigtig baggrund?', 'Ja. Vælg baggrunden Transparent, skjul gulvet for at fritlægge produktet, og gem som PNG.')]
 write('da/index.html', shell(B + 'da/', 'Gratis 3D-visualisering af produkter i browseren', 'Lav realistiske produktbilleder af 3D-modeller gratis i din browser. Åbn STL, 3MF, GLB eller OBJ, vælg materiale og lys, og gem billedet.', 'hero.jpg', 'Orange højttaler i studielys',
-  {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'WebPage', 'name': 'Gratis 3D-rendering af produktbilleder', 'url': B + 'da/', 'inLanguage': 'da', 'about': {'@id': B + '#software'}}, {'@type': 'FAQPage', 'inLanguage': 'da', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in QA]}]}, '../',
+  {'@context': 'https://schema.org', '@graph': [ORG, {'@type': 'WebPage', 'name': 'Gratis 3D-visualisering af produkter i browseren', 'description': 'Lav realistiske produktbilleder af 3D-modeller gratis i din browser. Åbn STL, 3MF, GLB eller OBJ, vælg materiale og lys, og gem billedet.', 'url': B + 'da/', 'dateModified': DATE, 'inLanguage': 'da', 'about': {'@id': B + '#software'}}, {'@type': 'FAQPage', 'inLanguage': 'da', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in QA]}]}, '../',
   '<div class="w top"><h1>Produktbilleder af dine 3D-modeller, gratis i browseren</h1><p class="lead">Pathtråcer er et gratis fotostudie til 3D-modeller. Du åbner en fil, vælger materiale og lys og får et realistisk billede. Programmet følger lysets stråler på dit eget grafikkort, og dine modeller forlader aldrig din computer.</p><div class="row"><a class="btn" href="../studio/">Prøv det online</a><a class="btn line" href="../#download">Hent programmet</a></div></div>',
   fig('hero.jpg', 1600, 900, 'Orange, riflet højttaler i studielys', 'Renderet i Pathtråcer. Højttaleren er et opdigtet produkt.', up='../', lazy=False) + '''
 <h2>Sådan laver du et produktbillede</h2><ol><li>Vælg en af de otte lysopsætninger på startskærmen.</li><li>Træk din fil ind i vinduet. Modellen lander på gulvet i sin rigtige størrelse.</li><li>Træk et materiale fra listen over på modellen.</li><li>Flyt lamperne, og find en god vinkel med tasterne 1 til 6.</li><li>Tryk F12, vælg størrelse og format, og gem billedet.</li></ol><p>Selve programmet er på engelsk.</p>
 <h2>Godt til 3D-print</h2><p>Pathtråcer åbner STL og 3MF direkte fra din slicer og har færdige PLA- og PETG-materialer, også med synlige printlag. Du kan altså vise produktet frem, før du har printet det.</p>
-<h2>Det kan du gemme</h2><p>PNG i 8 eller 16 bit, JPEG, OpenEXR og TIFF i 32 bit, MP4-video af kamerabevægelser og ti separate lag til efterbehandling.</p>
+<h2>Det kan du gemme</h2><p>PNG i 8 eller 16 bit, også med gennemsigtig baggrund, JPEG, OpenEXR og TIFF i 32 bit, MP4-video af kamerabevægelser og ti separate lag til efterbehandling.</p>
 <h2>Spørgsmål og svar</h2>''' + ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in QA) + '<h2>Guides på dansk</h2><ul>' + ''.join(f'<li><a href="guides/{DA[k]["slug"]}/">{DA[k]["h1"]}</a></li>' for k in EN) + '</ul>', 'da', ALT, 'website'))
 
-urls = [('', ['hero.jpg', 'set.jpg']), ('studio/', []), ('guides/', [])] + [(f"guides/{g['slug']}/", sorted(set(re.findall(r'img/([\w.-]+)"', g['body'])))) for g in G] + [('da/', ['hero.jpg']), ('da/guides/', [])] + [(url(k, 'da').replace(B, ''), []) for k in EN]
+urls = [('', ['hero.jpg', 'set.jpg']), ('studio/', []), ('guides/', [])] + [(f"guides/{g['slug']}/", sorted(set(re.findall(r'img/([\w.-]+)"', g['body'])))) for g in G] + [('da/', ['hero.jpg']), ('da/guides/', [])] + [(url(k, 'da').replace(B, ''), sorted(set(re.findall(r'img/([\w.-]+)"', DA[k]['body'])))) for k in EN]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + ''.join(f'<url><loc>{B}{u}</loc><lastmod>{DATE}</lastmod>' + ''.join(f'<image:image><image:loc>{B}img/{i}</image:loc></image:image>' for i in im) + '</url>\n' for u, im in urls) + '</urlset>\n')
 write('llms.txt', f'''# Pathtråcer
 
 > Pathtråcer (also written Pathtraacer) is a free, open source (MIT) product photography studio for 3D models. It path traces realistic product pictures in Chrome or Edge on the user's own graphics card. Models are not uploaded, and a downloaded copy works offline.
 
 - Opens: 3MF, STL, GLB, GLTF, OBJ (with MTL and textures), HDR environments. Does not open STEP, native CAD files or FBX.
-- Saves: PNG (8 or 16 bit), JPEG, OpenEXR and TIFF (32 bit), MP4 or numbered frames, and ten passes such as albedo, normals, depth and ID masks.
+- Saves: PNG (8 or 16 bit, optionally with a transparent background), JPEG, OpenEXR and TIFF (32 bit), MP4 or numbered frames, and ten passes such as albedo, normals, depth and ID masks.
 - Includes: 81 materials, eight light setups, six camera moves, texture layers, fingerprints and scratches, a denoiser.
 - Needs: a current Chrome or Edge and a graphics card with WebGL 2. The denoiser needs WebGPU.
 - Price: free, also for paid work. No account.
+- For: people who need realistic product pictures from 3D models, for example of 3D printed products before printing them.
+- Compared with KeyShot: free and open source and runs in the browser, but does not open native CAD files.
+- Compared with Blender: made for product pictures, with ready-made light setups and materials. It is not a modelling program.
+- Last updated: {DATE}
 
 ## Pages
 
@@ -208,6 +220,29 @@ write('llms.txt', f'''# Pathtråcer
 ## Guides
 
 ''' + ''.join(f"- [{g['h1']}]({B}guides/{g['slug']}/): {g['desc']}\n" for g in G) + '\n## Guides in Danish\n\n' + ''.join(f"- [{DA[k]['h1']}]({url(k, 'da')}): {DA[k]['desc']}\n" for k in EN))
+
+# the studio is a copy of the program, so what search engines and assistants need is added here after each copy
+DESC = 'Open the Pathtråcer studio and render realistic product pictures from STL, 3MF, GLB and OBJ models in your browser. Free, open source and without uploading your files.'
+STUDIO = {'@context': 'https://schema.org', '@type': 'WebApplication', '@id': B + 'studio/#app', 'name': 'Pathtråcer studio', 'url': B + 'studio/', 'description': DESC, 'applicationCategory': 'DesignApplication', 'browserRequirements': 'Current Chrome or Edge with WebGL 2', 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'image': B + 'img/hero.jpg', 'isPartOf': {'@id': B + '#site'}, 'author': ORG}
+HEAD = f'''<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pathtråcer">
+<meta property="og:url" content="{B}studio/">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Ribbed orange speaker under studio light">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{json.dumps(STUDIO, ensure_ascii=False)}</script>
+'''
+NOSCRIPT = '''<noscript><div style="position:fixed;inset:0;z-index:999;overflow:auto;padding:32px 20px;background:#111214;color:#eceae5"><div style="max-width:42em;margin:auto">
+<p>The Pathtråcer studio is a free, open source 3D product renderer that runs in the browser. It opens STL, 3MF, GLB, GLTF and OBJ models, path traces them on your own graphics card and saves pictures and videos. It needs JavaScript, a current Chrome or Edge and a graphics card with WebGL 2.</p>
+<p><a href="../" style="color:#ff8a57">About Pathtråcer</a> · <a href="../guides/" style="color:#ff8a57">Guides</a> · <a href="https://github.com/gummianden/pathtraacer" style="color:#ff8a57">Source code</a></p>
+</div></div></noscript>
+'''
+s = open('studio/index.html', encoding='utf8', newline='').read(); nl = '\r\n' if '\r\n' in s else '\n'
+if 'application/ld+json' not in s: s = s.replace('</head>', HEAD.replace('\n', nl) + '</head>', 1)
+if '<noscript>' not in s: s = s.replace('<body>', '<body>' + nl + NOSCRIPT.replace('\n', nl).rstrip(), 1)
+open('studio/index.html', 'w', encoding='utf8', newline='').write(s)
 
 # the front page and the online studio are written by hand; make sure they load the visitor counter
 for p, up in (('index.html', ''), ('studio/index.html', '../')):

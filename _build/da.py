@@ -50,7 +50,7 @@ def guides(fig, cta):
 <tr><th>Lavet til</th><td>Produktbilleder</td><td>Produktbilleder</td><td>Alt inden for 3D, også modellering og animation</td></tr>
 <tr><th>Rendering</th><td>Path tracing på grafikkortet</td><td>Ray tracing på processor eller grafikkort</td><td>Path tracing med Cycles på processor eller grafikkort</td></tr>
 <tr><th>Åbner</th><td>3MF, STL, GLB, GLTF, OBJ</td><td>Mange formater, også CAD-filer</td><td>Mange 3D-formater</td></tr>
-<tr><th>Gemmer</th><td>PNG, JPEG, OpenEXR, TIFF, MP4 og separate lag</td><td>Billeder, animationer og lag</td><td>Billeder, animationer og lag</td></tr>
+<tr><th>Gemmer</th><td>PNG (også med gennemsigtig baggrund), JPEG, OpenEXR, TIFF, MP4 og separate lag</td><td>Billeder, animationer og lag</td><td>Billeder, animationer og lag</td></tr>
 </tbody></table></div>
 <h2>Vælg Pathtråcer, hvis</h2>
 <ul><li>du kun skal bruge produktbilleder en gang imellem, og en årlig licens er svær at forsvare.</li><li>dine modeller er 3MF-, STL-, GLB- eller OBJ-filer.</li><li>du vil have færdigt studielys i stedet for at bygge det hele op fra bunden.</li><li>du ikke kan installere programmer eller ikke vil uploade dine modeller til en tjeneste.</li></ul>
