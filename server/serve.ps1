@@ -22,10 +22,14 @@ while ($listener.IsListening) {
     $rel = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
     if ($rel -eq '') { $rel = 'index.html' }
     $file = [IO.Path]::GetFullPath((Join-Path $root $rel))
-    if ($file.StartsWith($root + $sep) -and [IO.File]::Exists($file)) {
+    $hidden = @($rel -split '[\\/]' | Where-Object { $_.StartsWith('.') }).Count -gt 0
+    $known = @('localhost', '127.0.0.1') -contains $ctx.Request.Url.Host
+    if ($known -and -not $hidden -and $file.StartsWith($root + $sep) -and [IO.File]::Exists($file)) {
       $ext = [IO.Path]::GetExtension($file).ToLowerInvariant()
       if ($types.ContainsKey($ext)) { $res.ContentType = $types[$ext] } else { $res.ContentType = 'application/octet-stream' }
       $res.Headers.Add('Cache-Control', 'no-cache')
+      $res.Headers.Add('X-Content-Type-Options', 'nosniff')
+      $res.Headers.Add('X-Frame-Options', 'DENY')
       $bytes = [IO.File]::ReadAllBytes($file)
       $res.ContentLength64 = $bytes.Length
       if ($ctx.Request.HttpMethod -ne 'HEAD') { $res.OutputStream.Write($bytes, 0, $bytes.Length) }

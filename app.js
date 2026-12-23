@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
 import { unzipSync } from 'three/addons/libs/fflate.module.js';
+import { text, colour, plain, like, material, MAX_UNPACKED } from './safe.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -983,7 +984,14 @@ async function parseModel(files, recId) {
 	const urls = new Map();
 	for (const f of files) urls.set(f.name.split('/').pop().toLowerCase(), URL.createObjectURL(new Blob([f.bytes])));
 	const manager = new THREE.LoadingManager();
-	manager.setURLModifier(u => { const n = decodeURIComponent(u.split(/[\\/]/).pop()).toLowerCase(); return urls.get(n) || u; });
+	// a model may only use the files that came with it. An address to anywhere else is never opened
+	const missing = new Set();
+	manager.setURLModifier(u => {
+		if (/^(data|blob):/i.test(u)) return u;
+		let n = u.split(/[\\/]/).pop(); try { n = decodeURIComponent(n); } catch (e) { /* not encoded */ }
+		const own = urls.get(n.toLowerCase()); if (!own) missing.add(text(n.split(/[?#]/)[0], 60));
+		return own || 'data:,';
+	});
 	let obj, unit = 1, zUp = false, note = '';
 	try {
 		if (ext === 'glb' || ext === 'gltf') {
@@ -1009,6 +1017,8 @@ async function parseModel(files, recId) {
 			obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xcccccc }));
 			zUp = true;
 		} else {
+			let size = 0; unzipSync(new Uint8Array(main.bytes), { filter: f => { size += f.originalSize || 0; return false; } });
+			if (size > MAX_UNPACKED) throw new Error(`it unpacks to ${Math.round(size / 1048576)} MB, and the limit is ${MAX_UNPACKED / 1048576} MB`);
 			obj = new ThreeMFLoader().parse(main.bytes);
 			// the loader reads the file's unit but does not apply it
 			const parts = unzipSync(new Uint8Array(main.bytes), { filter: f => /\.model$/i.test(f.name) }), root3 = Object.keys(parts).find(n => /3dmodel\.model$/i.test(n)) || Object.keys(parts)[0];
@@ -1016,11 +1026,15 @@ async function parseModel(files, recId) {
 			unit = { micron: 0.001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[u] || 1; if (unit !== 1) note = `3MF is in ${u}s, scaled to millimetres`;
 			zUp = true;
 		}
+	} catch (e) {
+		if (missing.size && ext === 'gltf') throw new Error(`it needs ${[...missing][0]}. Drop the files in together.`);
+		throw e;
 	} finally {
 		setTimeout(() => { for (const u of urls.values()) URL.revokeObjectURL(u); }, 60000);
 	}
 	const root = flatten(obj, unit, { zUp, label, recId, plain: ext === 'obj' && !files.some(f => /\.mtl$/i.test(f.name)) });
 	if (!root.children.length) throw new Error('No meshes found in ' + main.name);
+	if (missing.size) note = `Not included, so left out: ${[...missing].slice(0, 3).join(', ')}${missing.size > 3 ? ' and more' : ''}. Drop those files in together with the model.`;
 	return { root, label, note };
 }
 
@@ -2546,9 +2560,15 @@ function describe(withBytes) {
 		assets,
 	};
 }
+const clampN = (v, a, b, other) => typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : other;
 async function loadDescription(d, fromFile) {
 	showLoading('Opening scene');
 	try {
+		// scenes can come from other people, so everything is checked before it is used
+		const list = a => Array.isArray(a) ? a : [];
+		d = { ...d, lib: list(d.lib).filter(m => m && typeof m === 'object').map(m => ({ id: text(m.id, 40), name: text(m.name), file: !!m.file, p: material(m.p) })), objs: list(d.objs).filter(o => o && typeof o === 'object').map(o => ({ ...o, id: text(o.id, 40), name: text(o.name), L: o.L ? plain(o.L) : null })), anim: d.anim ? plain(d.anim) : null, set: d.set ? plain(d.set) : null };
+		if (d.anim) { d.anim.fps = clampN(d.anim.fps, 1, 120, 30); d.anim.dur = clampN(d.anim.dur, 0.1, 600, 6); if (!Array.isArray(d.anim.keys)) d.anim.keys = []; }
+		if (d.set) for (const k of ['resX', 'resY']) if (k in d.set) d.set[k] = Math.round(clampN(d.set[k], 16, 16384, DEF[k]));
 		for (const r of OBJS.slice()) removeRec(r, true);
 		select(null);
 		for (const [k, files] of Object.entries(d.assets || {})) ASSETS.set(k, files.map(f => ({ name: f.name, bytes: typeof f.bytes === 'string' ? b64(f.bytes) : f.bytes })));
@@ -2593,7 +2613,7 @@ async function loadDescription(d, fromFile) {
 		if (fromFile && d.set) {
 			const { look, hdri, ...v } = d.set;
 			for (const k of SCENE_KEYS) if (k in v && typeof v[k] === typeof DEF[k]) S[k] = structuredClone(v[k]);
-			if (look) Object.assign(S.look, structuredClone(LOOK_DEF), look);
+			if (look) Object.assign(S.look, structuredClone(LOOK_DEF), like(LOOK_DEF, look));
 			if (HDRIS.some(h => h.id === hdri)) try { await setHDRI(hdri); } catch (e) { syncEnv(); }
 			save();
 		}
@@ -2918,13 +2938,13 @@ const catThumb = i => `${(i % CAT_COLS) / (CAT_COLS - 1) * 100}% ${Math.floor(i 
 const TH = { url: new Map(), queue: new Set(), busy: false, t: 0 };
 const thumbId = e => (e.fileMaps ? e.id : '') + thumbKey(e.p);
 function swatch(p, e) {
-	if (!e) { const i = CATALOG.findIndex(c => c.p === p); return i < 0 ? p.color || '#888' : catThumb(i); }
+	if (!e) { const i = CATALOG.findIndex(c => c.p === p); return i < 0 ? colour(p.color) : catThumb(i); }
 	const k = thumbId(e), i = e.fileMaps ? undefined : CAT_KEYS.get(k);
 	if (i !== undefined) return catThumb(i);
 	const u = TH.url.get(k);
 	if (u) { e.thumbUrl = u; return `center/cover url(${u})`; }
 	TH.queue.add(e); clearTimeout(TH.t); TH.t = setTimeout(thumbPump, 160);
-	return e.thumbUrl ? `center/cover url(${e.thumbUrl})` : p.color;      // the last picture stays until the new one is ready
+	return e.thumbUrl ? `center/cover url(${e.thumbUrl})` : colour(p.color);      // the last picture stays until the new one is ready
 }
 const thumbApply = e => (m, p, bt) => applyMat(m, { p: bt ? { ...p, layers: [] } : p, fileMaps: bt ? null : e?.fileMaps, layer: layerTex }, false, null);
 async function thumbPump() {
@@ -3199,7 +3219,7 @@ function buildLayersUI(pane, e) {
 		list.append(r); rows.push(r);
 	}
 	const base = el('div', 'lrow base');
-	const bs = el('i', 'lthumb'); bs.style.background = P.color;
+	const bs = el('i', 'lthumb'); bs.style.background = colour(P.color);
 	const bt = el('span', 'ltxt'); bt.append(el('span', 'lname', 'Base'), el('small', 'lmeta', `Roughness ${P.roughness.toFixed(2)}`));
 	base.append(el('span', 'lgrip'), el('span'), bs, bt);
 	base.dataset.tip = 'The base colour and roughness from Surface, under all layers. It shows where layers are transparent or masked.';
@@ -3328,8 +3348,8 @@ function importLib() {
 	pickFile('.json', async f => {
 		try {
 			const d = JSON.parse(await f.text());
-			const arr = d.mats || [];
-			for (const m of arr) libAdd(m.name, m.p, { quiet: true });
+			const arr = Array.isArray(d.mats) ? d.mats.slice(0, 1000) : [];
+			for (const m of arr) libAdd(text(m.name), material(m.p), { quiet: true });
 			saveLib(); buildMatCol(); toast(`${arr.length} materials imported`);
 		} catch (e) { toast('Could not read ' + f.name); }
 	});

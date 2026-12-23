@@ -28,7 +28,7 @@ You need Node.js or Python 3. Open a terminal in this folder and run:
 
     sh open-studio.sh
 
-**Any other web server** works too, for example `npx serve` or `python3 -m http.server`. The folder holds only static files.
+**Any other web server** works too, for example `python3 -m http.server --bind 127.0.0.1`. Keep the `--bind` part: without it, everyone on your network can open the folder.
 
 Opening `index.html` directly does not work, because browsers block scripts and data for pages opened from disk.
 
@@ -59,6 +59,18 @@ Opening `index.html` directly does not work, because browsers block scripts and 
 - [Eight product lighting setups](https://gummianden.github.io/pathtraacer/guides/product-lighting-setups/)
 - [A free alternative to KeyShot](https://gummianden.github.io/pathtraacer/guides/free-keyshot-alternative/)
 - [How path tracing works in a browser](https://gummianden.github.io/pathtraacer/guides/path-tracing-in-the-browser/)
+
+## Host it for others
+
+The folder holds only static files. There is no server code, database or login, and no keys to protect.
+
+- Upload everything except `.git`, `.github`, `server` and `stats`.
+- Use HTTPS. Browsers switch off the denoiser on plain HTTP addresses.
+- `index.html` carries a security policy that lets the page load only its own files. If you change a script inside `index.html`, run `python3 server/update-csp.py` afterwards. If you add a service from another address, add that address to the policy.
+- If your host lets you set headers, add `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'self'`.
+- Give it an address of its own if you can. Pages that share an address also share stored scenes.
+
+Found a security problem? See [SECURITY.md](SECURITY.md).
 
 ## Change it
 
