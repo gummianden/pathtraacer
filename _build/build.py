@@ -213,3 +213,10 @@ write('llms.txt', f'''# Pathtråcer
 for p, up in (('index.html', ''), ('studio/index.html', '../')):
     s = open(p, encoding='utf8', newline='').read()
     if 'count.js' not in s: open(p, 'w', encoding='utf8', newline='').write(s.replace('</head>', f'<script src="{up}count.js" defer></script>\n</head>', 1))
+
+# the security policy: each page may load its own files and reach only the addresses it needs
+import importlib.util, glob
+spec = importlib.util.spec_from_file_location('csp', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'csp.py')); csp = importlib.util.module_from_spec(spec); spec.loader.exec_module(csp)
+COUNT = ('https://github.com/gummianden/pathtraacer/releases/download/visits/', 'https://release-assets.githubusercontent.com')
+for p in glob.glob('**/index.html', recursive=True):
+    csp.apply(p, ('https://api.github.com/repos/gummianden/pathtraacer/', 'https://raw.githubusercontent.com/gummianden/pathtraacer/') if p.startswith('stats') else COUNT, "'wasm-unsafe-eval'" if p.startswith('studio') else '')

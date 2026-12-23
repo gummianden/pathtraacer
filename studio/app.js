@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
 import { unzipSync } from 'three/addons/libs/fflate.module.js';
+import { text, colour, plain, like, material, MAX_UNPACKED } from './safe.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -705,10 +706,13 @@ function syncGeo(mesh) {
 
 // ================================================================ floor / backdrop
 
-const SWEEP = { R: 1400 };
+// SEG: steps around the floor and the paper. Both need the same corners, or light leaks in through the gaps between them.
+const SWEEP = { R: 1400, SEG: 160 };
 function floorGeo(R) {
-	const g = new THREE.CircleGeometry(R, 128).rotateX(-Math.PI / 2);
+	const g = new THREE.CircleGeometry(R, SWEEP.SEG).rotateX(-Math.PI / 2);
 	const p = g.attributes.position, uv = g.attributes.uv;
+	// the rim gets exactly the corners that the lathe in cycGeo makes; its first corner is a quarter turn further on
+	for (let i = 0; i <= SWEEP.SEG; i++) { const a = (i + SWEEP.SEG / 4) % SWEEP.SEG / SWEEP.SEG * Math.PI * 2; p.setXYZ(i + 1, R * Math.sin(a), 0, R * Math.cos(a)); }
 	for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), -p.getZ(i));
 	g.computeTangents?.();
 	return g;
@@ -718,7 +722,7 @@ function cycGeo(R0) {
 	const pts = [];
 	for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push(new THREE.Vector2(R0 + RC * Math.sin(a), RC - RC * Math.cos(a))); }
 	pts.push(new THREE.Vector2(R0 + RC, HTOP));
-	const g = new THREE.LatheGeometry(pts, 160);
+	const g = new THREE.LatheGeometry(pts, SWEEP.SEG);
 	const p = g.attributes.position, uv = g.attributes.uv;
 	for (let i = 0; i < p.count; i++) {
 		const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -898,6 +902,18 @@ function fileMaps(m) {
 	return Object.values(fm).some(v => v && v.isTexture) || fm.side !== THREE.FrontSide || fm.alphaTest ? fm : null;
 }
 
+// Compressed files store positions, normals and UVs as small whole numbers, and some files weave them together in one
+// array. Whole numbers overflow once they are scaled to millimetres, so everything is unpacked to plain floats first.
+function plainFloats(g) {
+	for (const [name, a] of Object.entries(g.attributes)) {
+		if (!a.isInterleavedBufferAttribute && !a.normalized && a.array instanceof Float32Array) continue;
+		const n = a.itemSize, f = new Float32Array(a.count * n);
+		for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) f[i * n + k] = a.getComponent(i, k);
+		g.setAttribute(name, new THREE.BufferAttribute(f, n));
+	}
+	return g;
+}
+
 // turn any loaded object tree into a flat group of meshes with baked transforms
 function flatten(obj, unit, opts) {
 	obj.updateMatrixWorld(true);
@@ -910,13 +926,12 @@ function flatten(obj, unit, opts) {
 		const mats = Array.isArray(o.material) ? o.material : [o.material];
 		const groups = Array.isArray(o.material) && o.geometry.groups.length ? o.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }];
 		for (const gr of groups) {
-			let g = o.geometry;
+			let g = plainFloats(o.geometry.clone());
 			if (groups.length > 1) {
-				g = g.index ? g.clone() : g.clone();
 				if (g.index) { const idx = g.index.array.slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(idx, 1)); }
 				else g = subNonIndexed(g, gr.start, gr.count);
 				g.clearGroups();
-			} else { g = g.clone(); g.clearGroups(); }
+			} else g.clearGroups();
 			g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(S1, o.matrixWorld));
 			for (const name of Object.keys(g.morphAttributes)) delete g.morphAttributes[name];
 			const srcMat = mats[gr.materialIndex] || mats[0];
@@ -969,7 +984,14 @@ async function parseModel(files, recId) {
 	const urls = new Map();
 	for (const f of files) urls.set(f.name.split('/').pop().toLowerCase(), URL.createObjectURL(new Blob([f.bytes])));
 	const manager = new THREE.LoadingManager();
-	manager.setURLModifier(u => { const n = decodeURIComponent(u.split(/[\\/]/).pop()).toLowerCase(); return urls.get(n) || u; });
+	// a model may only use the files that came with it. An address to anywhere else is never opened
+	const missing = new Set();
+	manager.setURLModifier(u => {
+		if (/^(data|blob):/i.test(u)) return u;
+		let n = u.split(/[\\/]/).pop(); try { n = decodeURIComponent(n); } catch (e) { /* not encoded */ }
+		const own = urls.get(n.toLowerCase()); if (!own) missing.add(text(n.split(/[?#]/)[0], 60));
+		return own || 'data:,';
+	});
 	let obj, unit = 1, zUp = false, note = '';
 	try {
 		if (ext === 'glb' || ext === 'gltf') {
@@ -979,6 +1001,9 @@ async function parseModel(files, recId) {
 			const data = ext === 'glb' ? main.bytes : new TextDecoder().decode(main.bytes);
 			const g = await loader.parseAsync(data, '');
 			obj = g.scene; unit = 1000; note = 'glTF is in metres, scaled to millimetres';
+			const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+			// the format says metres, but many CAD exports keep their millimetres; nobody shoots a product of more than 30 m
+			if (Math.max(s.x, s.y, s.z) > 30) { unit = 1; note = 'glTF looked like millimetres, kept its size'; }
 		} else if (ext === 'obj') {
 			const ol = new OBJLoader(manager);
 			const mtl = files.find(f => /\.mtl$/i.test(f.name));
@@ -992,6 +1017,8 @@ async function parseModel(files, recId) {
 			obj = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xcccccc }));
 			zUp = true;
 		} else {
+			let size = 0; unzipSync(new Uint8Array(main.bytes), { filter: f => { size += f.originalSize || 0; return false; } });
+			if (size > MAX_UNPACKED) throw new Error(`it unpacks to ${Math.round(size / 1048576)} MB, and the limit is ${MAX_UNPACKED / 1048576} MB`);
 			obj = new ThreeMFLoader().parse(main.bytes);
 			// the loader reads the file's unit but does not apply it
 			const parts = unzipSync(new Uint8Array(main.bytes), { filter: f => /\.model$/i.test(f.name) }), root3 = Object.keys(parts).find(n => /3dmodel\.model$/i.test(n)) || Object.keys(parts)[0];
@@ -999,11 +1026,15 @@ async function parseModel(files, recId) {
 			unit = { micron: 0.001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[u] || 1; if (unit !== 1) note = `3MF is in ${u}s, scaled to millimetres`;
 			zUp = true;
 		}
+	} catch (e) {
+		if (missing.size && ext === 'gltf') throw new Error(`it needs ${[...missing][0]}. Drop the files in together.`);
+		throw e;
 	} finally {
 		setTimeout(() => { for (const u of urls.values()) URL.revokeObjectURL(u); }, 60000);
 	}
 	const root = flatten(obj, unit, { zUp, label, recId, plain: ext === 'obj' && !files.some(f => /\.mtl$/i.test(f.name)) });
 	if (!root.children.length) throw new Error('No meshes found in ' + main.name);
+	if (missing.size) note = `Not included, so left out: ${[...missing].slice(0, 3).join(', ')}${missing.size > 3 ? ' and more' : ''}. Drop those files in together with the model.`;
 	return { root, label, note };
 }
 
@@ -2529,9 +2560,15 @@ function describe(withBytes) {
 		assets,
 	};
 }
+const clampN = (v, a, b, other) => typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : other;
 async function loadDescription(d, fromFile) {
 	showLoading('Opening scene');
 	try {
+		// scenes can come from other people, so everything is checked before it is used
+		const list = a => Array.isArray(a) ? a : [];
+		d = { ...d, lib: list(d.lib).filter(m => m && typeof m === 'object').map(m => ({ id: text(m.id, 40), name: text(m.name), file: !!m.file, p: material(m.p) })), objs: list(d.objs).filter(o => o && typeof o === 'object').map(o => ({ ...o, id: text(o.id, 40), name: text(o.name), L: o.L ? plain(o.L) : null })), anim: d.anim ? plain(d.anim) : null, set: d.set ? plain(d.set) : null };
+		if (d.anim) { d.anim.fps = clampN(d.anim.fps, 1, 120, 30); d.anim.dur = clampN(d.anim.dur, 0.1, 600, 6); if (!Array.isArray(d.anim.keys)) d.anim.keys = []; }
+		if (d.set) for (const k of ['resX', 'resY']) if (k in d.set) d.set[k] = Math.round(clampN(d.set[k], 16, 16384, DEF[k]));
 		for (const r of OBJS.slice()) removeRec(r, true);
 		select(null);
 		for (const [k, files] of Object.entries(d.assets || {})) ASSETS.set(k, files.map(f => ({ name: f.name, bytes: typeof f.bytes === 'string' ? b64(f.bytes) : f.bytes })));
@@ -2576,7 +2613,7 @@ async function loadDescription(d, fromFile) {
 		if (fromFile && d.set) {
 			const { look, hdri, ...v } = d.set;
 			for (const k of SCENE_KEYS) if (k in v && typeof v[k] === typeof DEF[k]) S[k] = structuredClone(v[k]);
-			if (look) Object.assign(S.look, structuredClone(LOOK_DEF), look);
+			if (look) Object.assign(S.look, structuredClone(LOOK_DEF), like(LOOK_DEF, look));
 			if (HDRIS.some(h => h.id === hdri)) try { await setHDRI(hdri); } catch (e) { syncEnv(); }
 			save();
 		}
@@ -2901,13 +2938,13 @@ const catThumb = i => `${(i % CAT_COLS) / (CAT_COLS - 1) * 100}% ${Math.floor(i 
 const TH = { url: new Map(), queue: new Set(), busy: false, t: 0 };
 const thumbId = e => (e.fileMaps ? e.id : '') + thumbKey(e.p);
 function swatch(p, e) {
-	if (!e) { const i = CATALOG.findIndex(c => c.p === p); return i < 0 ? p.color || '#888' : catThumb(i); }
+	if (!e) { const i = CATALOG.findIndex(c => c.p === p); return i < 0 ? colour(p.color) : catThumb(i); }
 	const k = thumbId(e), i = e.fileMaps ? undefined : CAT_KEYS.get(k);
 	if (i !== undefined) return catThumb(i);
 	const u = TH.url.get(k);
 	if (u) { e.thumbUrl = u; return `center/cover url(${u})`; }
 	TH.queue.add(e); clearTimeout(TH.t); TH.t = setTimeout(thumbPump, 160);
-	return e.thumbUrl ? `center/cover url(${e.thumbUrl})` : p.color;      // the last picture stays until the new one is ready
+	return e.thumbUrl ? `center/cover url(${e.thumbUrl})` : colour(p.color);      // the last picture stays until the new one is ready
 }
 const thumbApply = e => (m, p, bt) => applyMat(m, { p: bt ? { ...p, layers: [] } : p, fileMaps: bt ? null : e?.fileMaps, layer: layerTex }, false, null);
 async function thumbPump() {
@@ -3182,7 +3219,7 @@ function buildLayersUI(pane, e) {
 		list.append(r); rows.push(r);
 	}
 	const base = el('div', 'lrow base');
-	const bs = el('i', 'lthumb'); bs.style.background = P.color;
+	const bs = el('i', 'lthumb'); bs.style.background = colour(P.color);
 	const bt = el('span', 'ltxt'); bt.append(el('span', 'lname', 'Base'), el('small', 'lmeta', `Roughness ${P.roughness.toFixed(2)}`));
 	base.append(el('span', 'lgrip'), el('span'), bs, bt);
 	base.dataset.tip = 'The base colour and roughness from Surface, under all layers. It shows where layers are transparent or masked.';
@@ -3311,8 +3348,8 @@ function importLib() {
 	pickFile('.json', async f => {
 		try {
 			const d = JSON.parse(await f.text());
-			const arr = d.mats || [];
-			for (const m of arr) libAdd(m.name, m.p, { quiet: true });
+			const arr = Array.isArray(d.mats) ? d.mats.slice(0, 1000) : [];
+			for (const m of arr) libAdd(text(m.name), material(m.p), { quiet: true });
 			saveLib(); buildMatCol(); toast(`${arr.length} materials imported`);
 		} catch (e) { toast('Could not read ' + f.name); }
 	});
