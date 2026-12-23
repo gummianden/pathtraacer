@@ -5,9 +5,9 @@ Counted without cookies. GitHub reports a visit after some minutes, and this pag
 | | Visits |
 | --- | ---: |
 | Yesterday | 12 |
-| Last 7 days | 26 |
-| Last 30 days | 26 |
-| Since counting began | 26 |
+| Last 7 days | 27 |
+| Last 30 days | 27 |
+| Since counting began | 27 |
 
 ![Visits per day](days.svg)
 
@@ -21,7 +21,7 @@ Counted without cookies. GitHub reports a visit after some minutes, and this pag
 
 | Month | Visits |
 | --- | ---: |
-| 2026-12 | 26 |
+| 2026-12 | 27 |
 
 One visit is one browser tab, however many pages are opened in it. The country comes from the time zone of the visitor's clock, so it is a good guess, not a fact. Copies of the program that people have downloaded are not counted, and neither are visitors who ask not to be tracked.
 
