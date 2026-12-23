@@ -414,9 +414,22 @@ try { var t = JSON.parse(localStorage.getItem('studio-v2') || '{}'); if (t.theme
 <link rel="modulepreload" href="./vendor/three/examples/jsm/lights/RectAreaLightTexturesLib.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/exporters/EXRExporter.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/libs/fflate.module.js">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pathtråcer">
+<meta property="og:url" content="https://gummianden.github.io/pathtraacer/studio/">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Ribbed orange speaker under studio light">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://gummianden.github.io/pathtraacer/studio/#app", "name": "Pathtråcer studio", "url": "https://gummianden.github.io/pathtraacer/studio/", "description": "Open the Pathtråcer studio and render realistic product pictures from STL, 3MF, GLB and OBJ models in your browser. Free, open source and without uploading your files.", "applicationCategory": "DesignApplication", "browserRequirements": "Current Chrome or Edge with WebGL 2", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://gummianden.github.io/pathtraacer/img/hero.jpg", "isPartOf": {"@id": "https://gummianden.github.io/pathtraacer/#site"}, "author": {"@type": "Organization", "@id": "https://gummianden.github.io/pathtraacer/#project", "name": "Pathtråcer", "alternateName": ["Pathtraacer", "Pathtracer studio"], "url": "https://gummianden.github.io/pathtraacer/", "logo": "https://gummianden.github.io/pathtraacer/icon.svg", "sameAs": ["https://github.com/gummianden/pathtraacer"]}}</script>
 <script src="../count.js" defer></script>
 </head>
 <body>
+<noscript><div style="position:fixed;inset:0;z-index:999;overflow:auto;padding:32px 20px;background:#111214;color:#eceae5"><div style="max-width:42em;margin:auto">
+<p>The Pathtråcer studio is a free, open source 3D product renderer that runs in the browser. It opens STL, 3MF, GLB, GLTF and OBJ models, path traces them on your own graphics card and saves pictures and videos. It needs JavaScript, a current Chrome or Edge and a graphics card with WebGL 2.</p>
+<p><a href="../" style="color:#ff8a57">About Pathtråcer</a> · <a href="../guides/" style="color:#ff8a57">Guides</a> · <a href="https://github.com/gummianden/pathtraacer" style="color:#ff8a57">Source code</a></p>
+</div></div></noscript>
 <div id="app">
   <header>
     <button id="logo" type="button" aria-label="Start screen" data-tip="Open the start screen: light setups, import and the tour"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient><radialGradient id="lgB" cx=".3" cy=".25" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#f3e9e4"/><stop offset=".72" stop-color="#b39189"/><stop offset="1" stop-color="#5f3a38"/></radialGradient></defs><rect width="32" height="32" rx="8" fill="url(#lgA)"/><ellipse cx="19.9" cy="26.57" rx="9.75" ry="1.5" fill="#3d0d15" fill-opacity="0.55"/><path d="M13.6 11.05L20.03 3.39M16.43 4.32L20.03 3.39L19.74 7.09" fill="none" stroke="#3d0d15" stroke-width="1.7" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.17 3.39L13.6 11.05" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.6" cy="19.9" r="7.5" fill="url(#lgB)"/></svg></button>
