@@ -5,15 +5,17 @@
 "country-FR": 1,
 "country-IN": 1,
 "country-RU": 1,
-"country-unknown": 3,
+"country-unknown": 11,
+"page-da": 2,
+"page-guides": 2,
 "page-guides-free-keyshot-alternative": 2,
 "page-guides-path-tracing-in-the-browser": 2,
-"page-guides-product-lighting-setups": 1,
+"page-guides-product-lighting-setups": 3,
 "page-guides-render-stl-3mf-product-photos": 1,
-"page-home": 14,
+"page-home": 16,
 "page-studio": 1,
-"source-direct": 8,
+"source-direct": 16,
 "source-github": 1,
-"source-other": 4,
-"visit": 15
+"source-other": 8,
+"visit": 23
 }
