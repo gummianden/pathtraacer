@@ -4,7 +4,7 @@
 "country-DE": 1,
 "country-DK": 16,
 "country-FR": 1,
-"country-GB": 1,
+"country-GB": 3,
 "country-IN": 1,
 "country-RU": 1,
 "country-unknown": 11,
@@ -14,10 +14,10 @@
 "page-guides-path-tracing-in-the-browser": 2,
 "page-guides-product-lighting-setups": 3,
 "page-guides-render-stl-3mf-product-photos": 1,
-"page-home": 30,
+"page-home": 32,
 "page-studio": 1,
 "source-direct": 19,
 "source-github": 1,
-"source-other": 15,
-"visit": 33
+"source-other": 17,
+"visit": 35
 }
