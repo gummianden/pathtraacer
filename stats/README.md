@@ -1,13 +1,13 @@
 # Visits to the website
 
-Counted without cookies. GitHub reports a visit after some minutes, and this page is updated about once an hour. [See them live](https://gummianden.github.io/pathtraacer/stats/). This page was last updated 2026-12-24, and all the numbers are in [visits.csv](visits.csv).
+Counted without cookies. GitHub reports a visit after some minutes, and this page is updated about once an hour. [See them live](https://gummianden.github.io/pathtraacer/stats/). This page was last updated 2026-12-25, and all the numbers are in [visits.csv](visits.csv).
 
 | | Visits |
 | --- | ---: |
-| Yesterday | 15 |
-| Last 7 days | 35 |
-| Last 30 days | 35 |
-| Since counting began | 35 |
+| Yesterday | 8 |
+| Last 7 days | 37 |
+| Last 30 days | 37 |
+| Since counting began | 37 |
 
 ![Visits per day](days.svg)
 
@@ -21,7 +21,7 @@ Counted without cookies. GitHub reports a visit after some minutes, and this pag
 
 | Month | Visits |
 | --- | ---: |
-| 2026-12 | 35 |
+| 2026-12 | 37 |
 
 One visit is one browser tab, however many pages are opened in it. The country comes from the time zone of the visitor's clock, so it is a good guess, not a fact. Copies of the program that people have downloaded are not counted, and neither are visitors who ask not to be tracked.
 
