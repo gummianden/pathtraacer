@@ -1,6 +1,7 @@
 {
 "country-AD": 4,
 "country-AE": 1,
+"country-AU": 1,
 "country-DE": 3,
 "country-DK": 17,
 "country-ES": 1,
@@ -17,10 +18,10 @@
 "page-guides-path-tracing-in-the-browser": 2,
 "page-guides-product-lighting-setups": 3,
 "page-guides-render-stl-3mf-product-photos": 1,
-"page-home": 39,
+"page-home": 40,
 "page-studio": 4,
-"source-direct": 25,
+"source-direct": 26,
 "source-github": 1,
 "source-other": 19,
-"visit": 43
+"visit": 44
 }
