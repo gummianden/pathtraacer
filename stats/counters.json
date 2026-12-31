@@ -11,17 +11,17 @@
 "country-IT": 2,
 "country-RU": 1,
 "country-US": 1,
-"country-unknown": 12,
+"country-unknown": 13,
 "page-da": 2,
 "page-guides": 2,
 "page-guides-free-keyshot-alternative": 2,
 "page-guides-path-tracing-in-the-browser": 2,
 "page-guides-product-lighting-setups": 3,
 "page-guides-render-stl-3mf-product-photos": 1,
-"page-home": 40,
+"page-home": 41,
 "page-studio": 4,
-"source-direct": 26,
+"source-direct": 27,
 "source-github": 1,
 "source-other": 19,
-"visit": 44
+"visit": 45
 }

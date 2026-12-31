@@ -55,4 +55,7 @@ date,type,name,visits
 2026-12-30,source,Direct or unknown,1
 2026-12-30,source,Other sites,1
 2026-12-30,page,Front page,2
-2026-12-31,total,all pages,0
+2026-12-31,total,all pages,1
+2026-12-31,country,Unknown,1
+2026-12-31,source,Direct or unknown,1
+2026-12-31,page,Front page,1
