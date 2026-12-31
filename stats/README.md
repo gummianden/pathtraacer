@@ -1,11 +1,11 @@
 # Visits to the website
 
-Counted without cookies. GitHub reports a visit after some minutes, and this page is updated about once an hour. [See them live](https://gummianden.github.io/pathtraacer/stats/). This page was last updated 2026-12-30, and all the numbers are in [visits.csv](visits.csv).
+Counted without cookies. GitHub reports a visit after some minutes, and this page is updated about once an hour. [See them live](https://gummianden.github.io/pathtraacer/stats/). This page was last updated 2026-12-31, and all the numbers are in [visits.csv](visits.csv).
 
 | | Visits |
 | --- | ---: |
-| Yesterday | 0 |
-| Last 7 days | 17 |
+| Yesterday | 2 |
+| Last 7 days | 9 |
 | Last 30 days | 44 |
 | Since counting began | 44 |
 
