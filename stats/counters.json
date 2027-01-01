@@ -2,6 +2,7 @@
 "country-AD": 4,
 "country-AE": 1,
 "country-AU": 1,
+"country-CN": 1,
 "country-DE": 3,
 "country-DK": 17,
 "country-ES": 1,
@@ -19,9 +20,9 @@
 "page-guides-product-lighting-setups": 3,
 "page-guides-render-stl-3mf-product-photos": 1,
 "page-home": 41,
-"page-studio": 4,
+"page-studio": 5,
 "source-direct": 27,
-"source-github": 1,
+"source-github": 2,
 "source-other": 19,
-"visit": 45
+"visit": 46
 }
